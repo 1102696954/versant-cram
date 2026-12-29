@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Versant 背题手册 · 语音版</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1a1d23; --muted: #6b7280;
+    --accent: #2563eb; --accent-soft: #dbeafe; --border: #e5e7eb;
+    --highlight: #fef3c7; --green: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); padding: 24px; max-width: min(1200px, 96vw); margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 14px; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  button { font-size: 14px; cursor: pointer; }
+  .btn { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); }
+  .btn:hover { background: #f3f4f6; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.active-toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .settings { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  .settings label { display: flex; align-items: center; gap: 6px; }
+  select, input[type="range"] { accent-color: var(--accent); }
+  select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; max-width: 260px; }
+  .val { min-width: 42px; display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
+  .status { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .status.playing { color: var(--green); font-weight: 600; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; gap: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); cursor: pointer; align-items: baseline; }
+  .item:hover { background: #f9fafb; }
+  .item.current { background: var(--highlight); border-color: #f59e0b; }
+  .item .num { color: var(--muted); font-size: 12px; min-width: 28px; flex-shrink: 0; }
+  .item .body { font-size: 14px; line-height: 1.55; }
+  .q { font-weight: 600; }
+  .a { color: #374151; margin-top: 2px; }
+  .a::before { content: "→ "; color: var(--muted); }
+  .group-title { font-size: 14px; font-weight: 700; color: var(--accent); margin: 14px 0 6px; }
+  .story-title { font-size: 14px; font-weight: 700; color: var(--accent); margin: 14px 0 6px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  kbd { background: #e5e7eb; border-radius: 4px; padding: 1px 5px; font-size: 11px; }
+  .q, .a { display: flex; align-items: baseline; gap: 6px; }
+  .q .txt, .a .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .heard-text, .voice-result { overflow-wrap: anywhere; }
+  .eye { flex-shrink: 0; cursor: pointer; font-size: 13px; opacity: .5; user-select: none; }
+  .eye:hover { opacity: 1; transform: scale(1.15); }
+  .q.masked .txt, .a.masked .txt { filter: blur(6px); user-select: none; transition: filter .15s; border-radius: 4px; }
+  .q.masked .txt:hover, .a.masked .txt:hover { filter: blur(5px); }
+  .q:not(.masked), .a:not(.masked) { cursor: pointer; }
+  .mic { flex-shrink: 0; cursor: pointer; font-size: 13px; opacity: .5; user-select: none; }
+  .mic:hover { opacity: 1; }
+  .mic.listening { opacity: 1; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+  .voice-result { margin-top: 4px; font-size: 13px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .voice-result:empty { display: none; }
+  .heard-text { color: var(--green); font-style: italic; }
+  .verdict.ok { color: var(--green); font-weight: 700; }
+  .verdict.near { color: #d97706; font-weight: 700; }
+  .verdict.bad { color: #dc2626; font-weight: 700; }
+  .stats-row { display: flex; gap: 20px; flex-wrap: wrap; margin: 10px 0; font-size: 13px; color: var(--muted); }
+  .stat-num { font-weight: 700; font-size: 20px; display: block; }
+  .stat-num.ok { color: var(--green); } .stat-num.near { color: #d97706; } .stat-num.bad { color: #dc2626; }
+  .wrong-item { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; margin: 4px 0; font-size: 13px; }
+  .wrong-item .wtxt { flex: 1; }
+  .tips { background: #eff6ff; border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #374151; margin-top: 12px; line-height: 1.6; }
+  .explain-bar { margin-top: 4px; }
+  .btn-xs { padding: 2px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); cursor: pointer; color: var(--muted); }
+  .btn-xs:hover { background: #f3f4f6; color: var(--text); }
+  .explain-box { margin-top: 6px; background: #fefce8; border: 1px solid #fde68a; border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.8; color: #374151; }
+  .explain-box:empty { display: none; }
+  .type-area { display: flex; gap: 6px; margin-top: 6px; }
+  .type-area input { flex: 1; padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .type-area input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .exam-row { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; margin: 4px 0; font-size: 13px; flex-wrap: wrap; }
+  .exam-row .wtxt { flex: 1; min-width: 180px; }
+  #examStatus { margin: 10px 0 6px; font-size: 15px; }
+  #examLive { color: var(--green); font-style: italic; font-size: 13px; min-height: 20px; word-break: break-all; }
+  .dialog-box, .passage-box { position: relative; margin: 2px 0 8px; padding: 8px 10px; background: #f9fafb; border: 1px dashed #d1d5db; border-radius: 8px; }
+  .box-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-bottom: 4px; user-select: none; }
+  .box-head .eye { cursor: pointer; opacity: .6; font-size: 13px; }
+  .box-head .eye:hover { opacity: 1; }
+  .dlg-line { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; line-height: 1.6; cursor: pointer; padding: 2px 4px; border-radius: 4px; }
+  .dlg-line:hover { background: #f3f4f6; }
+  .dlg-line .who { color: var(--accent); font-weight: 700; font-size: 12px; flex-shrink: 0; }
+  .dlg-line .txt, .passage-box .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .passage-box .txt { font-size: 13.5px; line-height: 1.7; cursor: pointer; }
+  .dialog-box.masked .dlg-line .txt, .passage-box.masked .txt { filter: blur(6px); user-select: none; transition: filter .15s; }
+  .eq { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+  .eq::before { content: "❓ "; color: var(--muted); font-size: 12px; }
+  .eq .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+  .eq.masked .txt { filter: blur(6px); user-select: none; transition: filter .15s; border-radius: 4px; }
+  .eq .eye { flex-shrink: 0; cursor: pointer; font-size: 13px; opacity: .5; user-select: none; }
+  .eq .eye:hover { opacity: 1; transform: scale(1.15); }
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    h1 { font-size: 19px; }
+    .sub { font-size: 11px; }
+    .controls { gap: 6px 8px; }
+    .controls .btn { padding: 10px 14px; font-size: 13px; flex: 1 1 auto; text-align: center; }
+    .controls .status { margin-left: 0; flex-basis: 100%; text-align: center; padding-top: 4px; }
+    .settings { gap: 10px; }
+    .settings label { flex: 1 1 100%; }
+    .settings input[type="range"] { flex: 1; min-width: 0; }
+    .settings select { max-width: 100%; }
+    .eye, .mic { padding: 5px 8px; font-size: 16px; }
+    .btn-xs { padding: 6px 12px; font-size: 14px; }
+    .item { padding: 12px 10px; }
+    .item .body { font-size: 15px; min-width: 0; }
+    .type-area input { font-size: 16px; padding: 8px 12px; }
+    .wrong-item .btn { padding: 6px 10px; }
+    .wrong-item { flex-wrap: wrap; }
+    .exam-row { font-size: 12px; flex-wrap: wrap; }
+    .exam-row .btn { padding: 6px 10px; }
+    #examStatus { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<h1>Versant 背题手册 · 语音版</h1>
+<div class="sub">👁 眼睛 = 显示/隐藏 · 点<b>文本</b> = 英文朗读 · 💡 讲解 = 中文解析 · 🎙 语音回答 / ✏️ 手写回答 = 自动判分 · 🎯 考试模式 = 乱序模拟考 · 空格 = 播放/暂停</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="card">
+  <div class="controls">
+    <button class="btn primary" id="btnPlay">▶ 播放</button>
+    <button class="btn" id="btnStop">■ 停止</button>
+    <button class="btn" id="btnPrev">⏮ 上一条</button>
+    <button class="btn" id="btnNext">⏭ 下一条</button>
+    <button class="btn" id="btnRepeat">🔁 循环: 关</button>
+    <button class="btn" id="btnAnswers">👁 全部显示</button>
+    <button class="btn" id="btnStats">📊 成绩</button>
+    <button class="btn" id="btnExam">🎯 考试模式</button>
+    <span class="status" id="status">就绪</span>
+  </div>
+  <div class="settings">
+    <label>语速 <input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.9"> <span class="val" id="rateVal">0.90</span></label>
+    <label>答题停顿 <input type="range" id="gap" min="0" max="8" step="0.5" value="3"> <span class="val" id="gapVal">3.0s</span></label>
+    <label>静音结束 <input type="range" id="silence" min="1" max="10" step="0.5" value="2.5"> <span class="val" id="silenceVal">2.5s</span></label>
+    <label>语音 <select id="voiceSel"></select></label>
+    <label>范围 <select id="scopeSel"></select></label>
+  </div>
+</div>
+
+<div class="card" id="examCard" style="display:none">
+  <div id="examConfig">
+    <div style="font-weight:700;font-size:15px;margin-bottom:2px;">🎯 考试模式 — 模拟真实 Versant</div>
+    <div style="font-size:13px;color:var(--muted);margin:6px 0 10px;line-height:1.7;">
+      只播音频看不到文本 · 题目自动连播 · 听完"哔"一声后语音作答 · 中途不可回看 · 结束统一出报告。<br>
+      单部乱序：当前 Part 内随机抽 N 题。完整模拟：按 A→F 顺序组官方结构卷（A8 · B16 · C6 · D2组故事 · E2 · F2，共 40 题，约 20 分钟），每部分先播英文引导语，故事只播一遍后连答 3 题。<br>
+      作答时限按真实考试：A 15 秒 · B/C/D 15 秒 · E 30 秒 · F 40 秒，页面倒计时，时间到自动交卷；说完停顿也会提前交卷（时长 = 顶部"静音结束"滑块）。<br>
+      需要麦克风权限（请用 localhost 或 HTTPS 打开本页）。
+    </div>
+    <div class="settings" style="margin-top:0;">
+      <label>模式 <select id="examModeSel"><option value="part">单部乱序</option><option value="full">完整模拟 A→F</option></select></label>
+      <label id="examCountWrap">题量 <select id="examCount"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="20">20 题</option><option value="50">50 题</option><option value="all">全部</option></select></label>
+      <button class="btn primary" id="examStart">开始考试</button>
+    </div>
+  </div>
+  <div id="examRun" style="display:none">
+    <div id="examHead" style="font-weight:700;font-size:15px;"></div>
+    <div id="examStatus"></div>
+    <div id="examLive"></div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px;">静音自动交卷的停顿时长 = 顶部"静音结束"滑块</div>
+    <button class="btn" id="examAbort" style="margin-top:10px;">⏹ 中断考试（出当前报告）</button>
+  </div>
+  <div id="examReport" style="display:none"></div>
+</div>
+
+<div class="card" id="statsCard" style="display:none"></div>
+
+<div class="card" id="listCard">
+  <div class="list" id="list"></div>
+  <div class="hint" id="hint">提示：Mac Safari 的 Samantha / Chrome 的 Google 声音效果较好。TTS 由浏览器本地合成，无需联网 API。</div>
+  <div style="margin-top:8px;"><button class="btn" id="btnDiag">🩺 麦克风诊断</button></div>
+  <pre id="diagOut" style="display:none;margin-top:8px;font-size:12px;line-height:1.7;background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:10px;white-space:pre-wrap;"></pre>
+</div>
+
+<script>
+const DATA = {
+  partA: {
+    title: "Part A · 简答题",
+    items: [
+      { q: "What do you call a person who applies for a job?", a: "A job applicant" },
+      { q: "What organ pumps blood in a human body?", a: "The heart" },
+      { q: "Would increasing inventory levels reduce the risk of stockouts, or increase warehousing costs?", a: "Both" },
+      { q: "What do we call the device used to make bread brown and crispy in the morning?", a: "A toaster" },
+      { q: "What substance, born from tiny grains of rock, is typically found on beaches?", a: "Sand" },
+      { q: "What do we call the dry season in tropical climates?", a: "The dry season" },
+      { q: "What animal is known for its trunk and big ears?", a: "An elephant" },
+      { q: "What do we call someone who looks after young children during the day?", a: "A babysitter" },
+      { q: "What type of contract guarantees that a supplier will deliver materials at a predetermined price over a set period?", a: "A fixed-price contract" },
+      { q: "When you freeze water, what does it become?", a: "Ice" },
+      { q: "What do we call the small insect that makes honey?", a: "A bee" },
+      { q: "What do we call the joint in the middle of your leg?", a: "The knee" },
+      { q: "What is the large metal cup or statue that the winning team receives in many sport championships?", a: "A trophy" },
+      { q: "What piece of furniture do you typically sleep on at night?", a: "A bed" },
+      { q: "What financial document shows a company's assets, liabilities, and equity at a specific point in time?", a: "A balance sheet" },
+      { q: "If you add ice to a drink, does the drink get warmer or colder?", a: "Colder" },
+      { q: "To sweeten fruit, do you use sugar or pepper?", a: "Sugar" },
+      { q: "Which device do you use to remove wrinkles from clothes?", a: "An iron" },
+      { q: "What's the smell when there's a fire?", a: "Smoke" },
+      { q: "A standard couch has how many legs?", a: "Four" },
+      { q: "What term do we use for people who make drawings, paintings, and sculptures?", a: "Artists" },
+      { q: "Would a pilot fly a jet or operate a train?", a: "Fly a jet" },
+      { q: "What do you purchase to board a train?", a: "A train ticket" },
+      { q: "There are four directions: east, south, west, and what is the fourth one?", a: "North" },
+      { q: "What is the term used to refer to the list of food and beverages sold at a restaurant?", a: "A menu" },
+      { q: "My mother subscribes to a daily newspaper. How many issues a week does she receive?", a: "Seven issues" },
+      { q: "What vocal sound is usually made in reaction to something humorous?", a: "Laughter" },
+      { q: "Which is bigger, a spoon or a plate?", a: "A plate" },
+      { q: "Which is greater in size, an ocean or a lake?", a: "An ocean" },
+      { q: "What category do yellow, red, and orange belong to?", a: "Colors" },
+      { q: "Alex delayed the event. Is it taking place sooner or later than initially scheduled?", a: "Later" },
+      { q: "What valuable yellow metal is frequently used in necklaces and accessories?", a: "Gold" },
+      { q: "What do we call the person who helps sick people and prescribes medicine?", a: "A doctor" },
+      { q: "If something is extremely small, is it tiny or enormous?", a: "Tiny" },
+      { q: "What do we call the sport of riding a horse?", a: "Horse riding" },
+      { q: "What animals produce wool?", a: "Sheep" },
+      { q: "What do we call a vehicle that travels on two wheels and is powered by pedaling?", a: "A bicycle" },
+      { q: "What do we call the sheets of paper in a book?", a: "Pages" },
+      { q: "If food smells bad and looks green, is it fresh or rotten?", a: "Rotten" },
+      { q: "What do we call someone who works in a hospital and helps doctors take care of patients?", a: "A nurse" },
+      { q: "If a ball bounces when dropped, is it made of rubber or glass?", a: "Rubber" },
+      { q: "What do we call a room in a hospital where operations are performed?", a: "An operating room" },
+      { q: "If a person is very tall, are they short or towering?", a: "Tower" },
+      { q: "What do we call the tall green plants in a forest?", a: "Trees" },
+      { q: "What is the color of a ripe tomato?", a: "Red" },
+      { q: "What do we call a young cat?", a: "A kitten" },
+      { q: "What do we call the sport of sliding stones on ice toward a target?", a: "Curling" },
+      { q: "Would you be more likely to buy a saw at a grocery store?", a: "No" },
+      { q: "What color is a ripe banana?", a: "Yellow" },
+      { q: "Sean is cooking on the stove. What room of his house is he probably in?", a: "The kitchen" },
+      { q: "What profession designs buildings for a living?", a: "An architect" },
+      { q: "I have a dozen eggs. How many do I have?", a: "Twelve" },
+      { q: "What do we call the money you pay because you violated the law?", a: "A fine" },
+      { q: "What do we call the liquid we put into a car to make it run?", a: "Gasoline" },
+      { q: "What is the school subject where you study events and people of the past?", a: "History" },
+      { q: "If there are too many people at the market, is it crowded or empty?", a: "Crowded" },
+      { q: "The new applicant has an awful resume. Is it terrible? Or impressive?", a: "Terrible" },
+      { q: "What do you call a person who has the authority to make legal decisions in court?", a: "A judge" },
+      { q: "On a cold day, would a child wear gloves or boots to keep his hands warm?", a: "Gloves" },
+      { q: "The website is constantly updated. Does it have old or current information?", a: "Current" },
+      { q: "If a road has many curves, is it straight or winding?", a: "Winding" },
+      { q: "What do we call the person who flies an airplane?", a: "A pilot" },
+      { q: "What instrument do you use to measure temperature?", a: "A thermometer" },
+      { q: "What do we use to measure the length of something?", a: "A ruler" },
+      { q: "If a glass is only half filled, is it half full or completely full?", a: "Half full" },
+      { q: "What do we call a long, narrow boat that is moved by using a paddle?", a: "A canoe" },
+      { q: "What do we call the front part of your head where your eyes, nose, and mouth are?", a: "The face" },
+      { q: "What do we call a person who fixes water pipes and taps?", a: "A plumber" },
+      { q: "What do we call the layer of air surrounding the Earth?", a: "The atmosphere" },
+      { q: "If you cut an apple in half, how many pieces do you have?", a: "Two" },
+      { q: "What do we call the large structure people cross to get over a river?", a: "A bridge" },
+      { q: "What do we call a flat surface used for writing on in a classroom?", a: "A blackboard" },
+      { q: "What do we call the flat piece of wood or metal that you use to eat food?", a: "A plate" },
+      { q: "What do we call the raised surface where actors perform in a theater?", a: "A stage" },
+      { q: "What do we call the small metal tool used to open a lock?", a: "A key" },
+      { q: "How many wheels does a standard car have?", a: "Four" },
+      { q: "If a candle is lit, is the flame hot or cold?", a: "Hot" },
+      { q: "What do we call the device used to look at very small things up close?", a: "A microscope" },
+      { q: "What do we call the time of day when the sun goes down?", a: "Sunset" },
+      { q: "If a road ends and you can't go any further, is it a dead end or a highway?", a: "A dead end" },
+      { q: "What do we call the formal written account of events at a meeting?", a: "The minutes" },
+      { q: "What do we call the person who treats and fills cavities in your teeth?", a: "A dentist" },
+      { q: "If a liquid is very thick and moves slowly, is it thin or viscous?", a: "Viscous" },
+      { q: "What do we call the wooden structure used by artists to hold a canvas?", a: "An easel" },
+      { q: "If the moon is completely visible at night, is it a full moon or a new moon?", a: "A full moon" },
+      { q: "What do we call someone who reports the news on television?", a: "A news anchor" },
+      { q: "What do we call the place where trains stop to pick up passengers?", a: "A train station" },
+      { q: "What do we call someone who makes bread, cakes, and pastries?", a: "A baker" },
+      { q: "What do we call the country directly north of the United States?", a: "Canada" },
+      { q: "What do we call the room in a house designed specifically for washing and bathing?", a: "A bathroom" },
+      { q: "What do we call a very heavy rainfall that lasts only a short time?", a: "A downpour" },
+      { q: "What do we call the event when the Earth passes between the sun and the moon?", a: "A lunar eclipse" },
+      { q: "If a candle burns out, has the flame gone or is it still lit?", a: "It has gone out" },
+      { q: "If someone is afraid of heights, are they comfortable or uncomfortable on tall buildings?", a: "Uncomfortable" },
+      { q: "What do we call the sweet baked good often served at birthday parties?", a: "A cake" },
+      { q: "What do we call the person who controls the flow of traffic with hand signals?", a: "A traffic officer" },
+      { q: "What do we call someone who performs operations in a hospital?", a: "A surgeon" }
+    ]
+  },
+  partB: {
+    title: "Part B · 复述句",
+    groups: [
+      { title: "第一组", items: [
+        "If no lantern is available, we'll have to use a flashlight.",
+        "I just wanted to confirm if you could complete this by 8 PM.",
+        "Does anyone have difficulty understanding this illustration?",
+        "Send me that report once you're done please.",
+        "Always remember to bring your jacket.",
+        "The long winding road leads past an exclusive beach.",
+        "Train sounds can be heard from anywhere in the city.",
+        "The gardeners mowed the dry grass while I was away.",
+        "I can't hear this voice message.",
+        "Priority is provided to dormitory residents.",
+        "Would you kindly explain all the safety concerns?",
+        "My proposal was rejected because the data weren't reliable.",
+        "The tea left stains on the couch.",
+        "Would you mind carrying those for me?",
+        "Do you have an idea how long the sales report is supposed to be?",
+        "The explanation does not make sense to me at all."
+      ]},
+      { title: "第二组", items: [
+        "We shouldn't cause you any inconvenience.",
+        "As for our previous discussion, forget it.",
+        "How much time will it take to get the latest edition?",
+        "What are you looking at?",
+        "During their trip across the nation, they often rested under the stars.",
+        "You should review all the procedures in the manual before starting the project.",
+        "You have my assurance that we'll get this edited in no time.",
+        "Do you have any specific requests or preferences?",
+        "Emily added some photos of her newborn granddaughter.",
+        "Kayla never buys clothes that cost over $20.",
+        "Would you mind giving us a ride?",
+        "How many attendees do you expect to be present at the conference?",
+        "I'll need to go to the pastry shop to buy desserts for tonight's dinner.",
+        "Could you check with the neighbors and ask if their electricity is out too?",
+        "Have you got the tracking number for that parcel?",
+        "If you encounter any difficulties, please reach out to our customer service assistants."
+      ]},
+      { title: "第三组", items: [
+        "I'll pick up some groceries on my way home from work.",
+        "I haven't seen such a beautiful sunset in a long time.",
+        "Can you remember many details of your childhood?",
+        "The charity run raised over $15,000 for the children's hospital.",
+        "The train is running about fifteen minutes behind schedule.",
+        "I think the most challenging part of the exam is the listening section.",
+        "Do you think it's safe to carry such a large amount of cash?",
+        "The workshop on public speaking starts at 10 AM sharp.",
+        "What time do you like to eat dinner?",
+        "After January 1st, the rates will be lowered considerably.",
+        "The food at the wedding reception was absolutely delicious.",
+        "Have you visited our website?",
+        "It's good to be here again.",
+        "He volunteers at the local food bank every other Saturday.",
+        "The community garden is open to anyone who wants to grow vegetables.",
+        "The quarterly report needs to be reviewed by the end of the week."
+      ]},
+      { title: "第四组", items: [
+        "She mentioned that the conference will be streamed online this year.",
+        "She was elected class president by a large majority.",
+        "She reorganized the filing system to make it easier to find documents.",
+        "She couldn't attend the graduation because she was traveling.",
+        "He arrived at the airport two hours early just to be safe.",
+        "There's a road closure on the highway this weekend.",
+        "They've decided to renovate the kitchen before selling the house.",
+        "I think the most important thing is to stay positive.",
+        "She suggested that we meet at the park instead of the office.",
+        "The exhibition features works from over 30 different artists.",
+        "The school play is scheduled for Friday evening in the main hall.",
+        "Sarah was hooked on the mystery story, and stayed up reading well past midnight.",
+        "Drop in and visit us at our new, convenient location.",
+        "She accidentally poured orange juice into her cereal instead of milk.",
+        "The hotel charged us extra for late checkout."
+      ]},
+      { title: "第五组", items: [
+        "Not everyone feels the way that you do.",
+        "I've never tasted anything quite like this before.",
+        "The office staff decided to order lunch from the new sushi place.",
+        "He always reads the newspaper while eating his breakfast.",
+        "Would you mind turning the heating up a little? It's quite cold.",
+        "Could you turn up the volume? I can barely hear the speaker.",
+        "The school cafeteria now offers a wider range of vegetarian options.",
+        "She offered to give me a ride to the train station.",
+        "The new office furniture will be delivered early next week.",
+        "The family decided to spend the holiday at a cabin in the mountains.",
+        "He apologized for the inconvenience and offered a full refund.",
+        "I realized I left the iron on after leaving the house.",
+        "I'd like to try the daily special with a side of coleslaw."
+      ]}
+    ]
+  },
+  partC: {
+    title: "Part C · 对话问答",
+    items: [
+      { q: "Why does the man prefer not to travel by plane?", a: "He gets sick from flying" },
+      { q: "What does the woman like about her present flat?", a: "Accessibility to cafes" },
+      { q: "At what time is the woman required to return the cycling gear?", a: "By eight on weekends" },
+      { q: "What do the speakers plan to watch on Saturday?", a: "A new comedy movie" },
+      { q: "In what location did this conversation take place?", a: "A restaurant" },
+      { q: "What is the issue in the restaurant?", a: "The air conditioners are not working" },
+      { q: "Why did the woman stay awake until late?", a: "A video game competition" },
+      { q: "What flavor cake did the man order?", a: "Red velvet" },
+      { q: "What was the issue with the audio from the TV?", a: "The volume was too low" },
+      { q: "Why did the taste seem familiar to the woman?", a: "Her grandmother's recipe" },
+      { q: "Why can't the concert ticket be booked?", a: "Sold out" },
+      { q: "What makes the woman enjoy her Art class so much?", a: "Personal attention from the teacher" },
+      { q: "When is the half-marathon?", a: "In October" },
+      { q: "What might be wrong with the air conditioner?", a: "The filter hasn't been changed" },
+      { q: "What problem is the woman having with her laptop?", a: "It keeps shutting down" },
+      { q: "Why was the man up until 3 AM?", a: "Finishing his assignments" },
+      { q: "What does the woman need to repair?", a: "Her boot — the heel broke off" },
+      { q: "What is the man worried about?", a: "The iron still plugged in",
+        dialog: [
+          ["M", "I think I left the iron plugged in at home."],
+          ["F", "That's dangerous. You should go back and check."],
+          ["M", "I'll ask my neighbor to go in and turn it off for me."]
+        ] },
+      { q: "What are the speakers going to see on Friday?", a: "The new action film",
+        dialog: [
+          ["M", "Let's go to the cinema tonight. Actually, can we go on Friday?"],
+          ["F", "That new action film comes out on Friday, and I really want to see it."],
+          ["M", "I have to work late on Friday. What time is the film?"],
+          ["F", "There are lots of times, I think. How about 9 o'clock?"],
+          ["M", "That should be okay."]
+        ] },
+      { q: "What are the speakers arranging?", a: "A tennis game next week",
+        dialog: [
+          ["M", "Would you like to play tennis tomorrow morning?"],
+          ["F", "I would, but I have to go out of town for work for a few days. How about next week?"],
+          ["M", "That's fine. Just give me a call when you get back, and I'll reserve a court."]
+        ] },
+      { q: "How will they get to the museum?", a: "They'll walk",
+        dialog: [
+          ["M", "Do you want to take the bus or walk to the museum?"],
+          ["F", "It's only a 15-minute walk and the weather is nice. Let's walk."],
+          ["M", "Sounds good. We can grab a coffee on the way."]
+        ] },
+      { q: "What color does the woman want to paint the bedroom?", a: "Pale green",
+        dialog: [
+          ["F", "I think we should paint the bedroom a different color."],
+          ["M", "I actually like the current color. What did you have in mind?"],
+          ["F", "Something lighter, maybe a pale green. It would feel more relaxing."]
+        ] },
+      { q: "Which language does the man want to learn?", a: "Mandarin",
+        dialog: [
+          ["M", "Do you know if the company offers language courses?"],
+          ["F", "Yes, they do. You can take French, Spanish, or Mandarin."],
+          ["M", "I'd love to learn Mandarin. How do I sign up?"],
+          ["F", "Just fill out the form on the company intranet."]
+        ] },
+      { q: "How much has the insurance premium increased?", a: "15 percent",
+        dialog: [
+          ["F", "My car insurance is up for renewal, and the premium has increased by 15 percent."],
+          ["M", "Have you considered shopping around for a better deal?"],
+          ["F", "Not yet, but I should. I've been with the same company for years."]
+        ] },
+      { q: "What does the grandmother want for her birthday?", a: "All her grandchildren to be there",
+        dialog: [
+          ["M", "My grandmother turns 90 next week. We're planning a party."],
+          ["F", "That's wonderful. Is it a surprise?"],
+          ["M", "No, she said she's too old for surprises. She just wants all her grandchildren there."]
+        ] },
+      { q: "How long will the treatment take?", a: "About two years",
+        dialog: [
+          ["M", "My daughter needs braces. The orthodontist said the treatment will take about two years."],
+          ["F", "That's quite a commitment. Is it covered by insurance?"],
+          ["M", "Partially. We'll still have to pay about USD 2,000 out of pocket."]
+        ] },
+      { q: "What is the man worried about?", a: "Running out of gas on the highway",
+        dialog: [
+          ["M", "I'm running low on gas, and the nearest station is 20 kilometers away."],
+          ["F", "Your car should make it. The tank isn't completely empty."],
+          ["M", "I hope so. I really don't want to be stranded on this highway."]
+        ] },
+      { q: "Where does the woman want to move the couch?", a: "To face the window",
+        dialog: [
+          ["F", "I want to rearrange the living room furniture."],
+          ["M", "What changes are you thinking of?"],
+          ["F", "Moving the couch to face the window and putting the bookshelf against the other wall."]
+        ] }
+    ]
+  },
+  partD: {
+    title: "Part D · 短文问答",
+    stories: [
+      { title: "故事1 · Eva & Isabella（下雨天孩子玩耍，茶洒了）", items: [
+        { q: "Why did Eva invite Isabella over?", a: "For their kids to play inside" },
+        { q: "How did the tea end up spilling?", a: "Isabella's son jumped on the couch and spilled it" },
+        { q: "What did Isabella recommend using to address the tea stain?", a: "Vinegar" }
+      ]},
+      { title: "故事2 · Nathan 学做饭（香肠爆炸）", items: [
+        { q: "Why did Nathan order takeout for every meal?", a: "He didn't know how to cook" },
+        { q: "What was the first thing Nathan chose to cook?", a: "Sausages" },
+        { q: "Why did Nathan need to clean the microwave?", a: "The sausages blew up" }
+      ]},
+      { title: "故事3 · Kelly 海边野餐（青少年放音乐）", items: [
+        { q: "How did Kelly feel before the teenagers arrived?", a: "Calm and content" },
+        { q: "Why was Kelly irritated?", a: "The teenagers played loud music near her" },
+        { q: "What made Kelly relaxed again?", a: "The speakers ran out of batteries" }
+      ]},
+      { title: "故事4 · Austin 辣拉面（辣椒粉盖子掉了）", items: [
+        { q: "What occurred during Austin's cooking?", a: "Too much chili powder fell in" },
+        { q: "For whom was Austin cooking?", a: "His roommates" },
+        { q: "How did the roommates react?", a: "They pretended it wasn't spicy" }
+      ]},
+      { title: "故事5 · Mrs. Wong 免费合唱团", items: [
+        { q: "Why did Mrs. Wong start the choir?", a: "For students who couldn't afford music lessons" },
+        { q: "Where did the choir perform?", a: "At community events and nursing homes" },
+        { q: "What happened at the national music festival?", a: "They received a standing ovation" }
+      ]},
+      { title: "故事6 · 小镇洪水", items: [
+        { q: "How long did it rain before the flooding?", a: "Three days" },
+        { q: "What was the local school used for?", a: "A temporary shelter" },
+        { q: "What did the government build afterward?", a: "A new drainage system" }
+      ]},
+      { title: "故事7 · Sammy & Fiona（营业执照面试，儿子吵闹）", passage: "Sammy and Fiona woke up early to get ready for the drive to their appointment. They would be told if their business permit would be granted or not. A lot of work, time, and money had been put into the process. And it all came down to this one interview. They hadn't been able to get a babysitter for their son, who was 3 years old. So they'd have to take him along. The entire interview, he had been crying and misbehaving. After only 2 minutes, the interviewer stamped their applications. They were delighted, but they felt it was more to get their noisy son out of the building than anything else. They laughed, and thought they'd bring him to interviews like this in the future to make things faster.", items: [
+        { q: "Why was this an important appointment?", a: "Whether their business permit would be granted" },
+        { q: "Why did they bring their son along?", a: "They couldn't get a babysitter" },
+        { q: "Why did they think the interview was approved so quickly?", a: "To get their noisy son out of the building" }
+      ]},
+      { title: "故事8 · Justin 打篮球（约战外校球队）", passage: "Justin loves playing basketball with his friends every day after school. They practice in the school gym. And sometimes their PE teacher stays for an hour to help them. One day, they were surprised to find another group of players in the gym. Their teacher had organized for another school's basketball team to play with Justin and his friends. Although they lost the game, Justin was so happy to get the chance to play another team.", items: [
+        { q: "How often does Justin play basketball?", a: "Every day after school" },
+        { q: "Where do Justin and his friends play basketball?", a: "In the school gym" },
+        { q: "How did their teacher surprise them?", a: "By organizing a game with another school's team" }
+      ]},
+      { title: "故事9 · Jenny 买黄牛票（中奖坐第一排）", passage: "Jenny wanted to see a basketball game. She went to the ticket office at the stadium to buy a ticket, but the game was sold out. A man nearby offered to sell her a ticket at the gate. Jenny thought the ticket might not be real, but it was cheap, so she bought it anyway. When she arrived at her seat, there were two employees waiting for her. To Jenny's relief, the employees told her that she had won a prize, and got to sit in the first row, right behind the players.", items: [
+        { q: "What kind of game did Jenny want to watch?", a: "A basketball game" },
+        { q: "Who was waiting for Jenny at her seat?", a: "Two employees" },
+        { q: "What was Jenny's prize?", a: "To sit in the first row, right behind the players" }
+      ]},
+      { title: "故事10 · Oliver 新学校第一天（Sam 邀他同桌）", passage: "Oliver was nervous about his first day at the new school. He didn't know any of the other students. During lunch, he sat alone in the cafeteria. A boy named Sam noticed Oliver sitting by himself and invited him to join his table. They discovered they both loved comic books and video games. By the end of the week, Oliver felt like he had known Sam for years.", items: [
+        { q: "Why was Oliver nervous?", a: "It was his first day at a new school" },
+        { q: "What did Sam do when he saw Oliver sitting alone?", a: "He invited Oliver to join his table" },
+        { q: "What did Oliver and Sam have in common?", a: "They both loved comic books and video games" }
+      ]},
+      { title: "故事11 · Frank & Bruno（狗救了扭伤的登山者）", passage: "Frank and his dog, Bruno, went hiking in the mountains every weekend. One Saturday, Bruno suddenly ran off the trail into the woods. Frank called and whistled but Bruno didn't come back. After searching for an hour, Frank heard barking coming from a valley below. He carefully climbed down and found Bruno standing next to a hiker who had fallen and twisted her ankle. Frank helped the hiker back to the trail and called for rescue. Bruno received a bravery award from the local hiking club.", items: [
+        { q: "What did Bruno do during the hike?", a: "He ran off the trail into the woods" },
+        { q: "What happened to the hiker?", a: "She had fallen and twisted her ankle" },
+        { q: "What did Bruno receive?", a: "A bravery award from the local hiking club" }
+      ]},
+      { title: "故事12 · Ava 的小镇书店", passage: "Ava opened a tiny bookshop in a small town where the nearest bookstore was over an hour away. She stocked the shelves with secondhand books and charged very low prices. She also started a free reading hour for children every Saturday morning. The shop quickly became the heart of the community. Local authors began donating copies of their books, and Ava organized monthly book clubs for adults.", items: [
+        { q: "Why did Ava open the bookshop?", a: "The nearest bookstore was over an hour away" },
+        { q: "What did Ava do for children?", a: "A free reading hour every Saturday" },
+        { q: "What did local authors do?", a: "They donated copies of their books" }
+      ]},
+      { title: "故事13 · 公园垃圾清理（环保奖）", passage: "A city park was overrun with litter because there weren't enough trash cans. A group of local residents organized a cleanup event and collected 200 bags of trash in one day. They petitioned the city to install more bins and hire additional maintenance workers. The city agreed, and within six months, the park was one of the cleanest in the area. The group won an environmental award.", items: [
+        { q: "Why was the park full of litter?", a: "There weren't enough trash cans" },
+        { q: "How much trash did the residents collect?", a: "200 bags" },
+        { q: "What award did the group win?", a: "An environmental award" }
+      ]},
+      { title: "故事14 · 70 岁奶奶游泳队（接力铜牌）", passage: "A group of elderly women formed a swimming team at the age of 70. They practiced at the community pool three times a week. None of them had ever competed in a race before. They entered a regional senior swimming competition and won a bronze medal in the relay event. Their coach said their teamwork was even more impressive than their speed.", items: [
+        { q: "How old were the women when they formed the team?", a: "70" },
+        { q: "How often did they practice?", a: "Three times a week" },
+        { q: "What medal did they win?", a: "A bronze medal" }
+      ]},
+      { title: "故事15 · 钟表匠 Otto（智能表反而带火生意）", passage: "A watchmaker named Otto had been repairing watches for 50 years. He could fix any watch, no matter how old or rare. People sent him watches from all over the world. When smart watches became popular, people predicted Otto would lose business. Instead, the opposite happened -- more people wanted to preserve their traditional watches. Otto said his busiest years were his last ten.", items: [
+        { q: "How long had Otto been repairing watches?", a: "50 years" },
+        { q: "What happened when smart watches became popular?", a: "More people wanted to preserve traditional watches" },
+        { q: "When were Otto's busiest years?", a: "His last ten years" }
+      ]},
+      { title: "故事16 · Eduardo 免费帮老人修电脑（年度志愿者奖）", passage: "A man named Eduardo started a free computer repair service for elderly people in his town. Many seniors had computers they couldn't use because of viruses or outdated software. Eduardo would visit their homes, fix the issues, and teach them basic computer skills. He helped over 200 seniors in two years. The town council recognized his work and gave him a volunteer of the year award.", items: [
+        { q: "What service did Eduardo provide?", a: "Free computer repair for elderly people" },
+        { q: "What problems did the seniors' computers have?", a: "Viruses or outdated software" },
+        { q: "How was Eduardo recognized?", a: "A volunteer of the year award" }
+      ]}
+    ]
+  },
+  partE: {
+    title: "Part E · 复述短文",
+    items: [
+      { text: "Jessica took a walk through the park with her new camera. She saw a red and black bird land on a flower. It stood very still, so Jessica took a picture of it. When the camera went click, the bird flew away." },
+      { text: "Every year, Amy's school gives a prize to the student with the best grades. Amy studied very hard all year, and did well on all of her tests. There were several other very good students in her school, so Amy did not think she would win the prize. At the end of the year, the director of the school announced that Amy had won the prize. Amy was so surprised that she almost dropped her award when the director gave it to her." },
+      { text: "Tom forgot his umbrella on the bus. When he realized, he called the bus company. They told him to check the lost-and-found office at the station. When he got there, not only did he find his umbrella, but also a scarf he had lost three months earlier." },
+      { text: "A woman missed her train and had to wait two hours for the next one. She decided to explore the area around the station. She found a small antique shop and bought a painting for USD 10. Later, she discovered it was worth over USD 5,000. She always said missing that train was the luckiest thing that ever happened to her." },
+      { text: "Two neighbors had a disagreement about a fence between their properties. One said it was too high; the other said it was just right. They argued for weeks. Finally, they agreed to ask the other neighbors for their opinion. Everyone said the fence was fine. The two neighbors laughed, shook hands, and became good friends." },
+      { text: "A family moved to a new town and the children were worried about making friends. On their first day at school, their mother packed extra cookies in their lunchboxes and told them to share. By the end of the day, the children had made several new friends. The mother's simple advice worked perfectly." },
+      { text: "A man decided to give away one of his possessions every day for a year. He started with things he didn't use, like old clothes and books. As the months went on, he gave away bigger items -- furniture, electronics, even his car. By the end of the year, he said he felt lighter and happier. He realized he didn't need as much as he thought." },
+      { text: "A boy trained his dog to deliver the newspaper from the front gate to the house every morning. The neighbors were so impressed that they asked if the dog could deliver their newspapers too. Soon, the dog had its own little route. The boy's parents said it was the most useful thing the dog had ever learned." },
+      { text: "A traveler missed the last train and had to spend the night at a small-town station. A station worker offered him a blanket and a cup of tea. They talked all night about life, travel, and dreams. The traveler said that conversation with a stranger was the highlight of his entire trip." },
+      { text: "A student found a rare butterfly species in her school garden. She photographed it and showed it to her biology teacher. The teacher contacted a university professor, who confirmed it was a species not seen in the area for over 50 years. The school garden was declared a protected area." },
+      { text: "A little girl started a gratitude journal where she wrote three things she was thankful for every day. After a year, she had 1,095 entries. Her teacher shared the idea with the class, and soon every student had their own gratitude journal. The teacher said the classroom atmosphere improved remarkably." }
+    ]
+  },
+  partF: {
+    title: "Part F · 自由问答",
+    items: [
+      { q: "出门玩 vs 待在家", eq: "Do you prefer going out or staying at home at night? Explain why.", a: "I prefer staying home at night. First, it feels safer and more relaxed — last Friday I watched a movie with hot tea and enjoyed it a lot. Second, going out late makes me nervous about the last train. So home is more comfortable for me." },
+      { q: "早睡 vs 熬夜", eq: "Do you prefer going to bed early or staying up late? Explain why.", a: "I prefer going to bed early. First, I get enough sleep and wake up refreshed — when I sleep before eleven, I feel great the next morning. Second, good sleep makes me more productive — after a full night's rest, I can focus much better at work." },
+      { q: "马拉松准备（两件事）", eq: "What are two things you should do to prepare for a marathon?", a: "I would do two things. First, train gradually — for example, start by jogging three times a week and slowly increase the distance. Second, eat a balanced diet — pasta before long runs, and plenty of water every day. These two things together build endurance safely." },
+      { q: "了解其他文化（两件事）", eq: "What are two ways to learn about other cultures?", a: "There are two good ways. First, taste different cuisines — for example, eating at an Indian restaurant teaches you about local spices and customs. Second, watch documentaries or read books — I once watched a program about Italy and finally understood their family culture." },
+      { q: "电脑改变生活", eq: "How have computers changed our lives?", a: "Computers have made our lives much simpler. First, communication is faster and cheaper — for example, I send messages to my teammates instantly instead of waiting for mail. Second, studying is easier — when I have a question, I can find answers online right away instead of going to a library." },
+      { q: "家长替孩子选食物", eq: "Should parents choose food for their children?", a: "Yes, parents should choose. First, children only pick sweet or fried food — for example, my nephew would eat nothing but snacks if his parents allowed it. Second, parents can provide balanced meals with vegetables and protein, which children need to grow up healthy and strong." },
+      { q: "付费让孩子干活", eq: "Do you think people should be paid for doing household chores? Explain why.", a: "No, I wouldn't pay children for chores. First, doing their own tasks teaches independence — for example, making their bed every morning becomes a natural habit. Second, family duties shouldn't need payment — helping at home is simply part of being a family member." },
+      { q: "自驾游 vs 导游", eq: "Would you rather explore a new place by yourself or with a tour guide? Explain why.", a: "I'd rather explore by myself. First, it gives me freedom — for example, I can stop at a small local restaurant whenever I want. Second, discovering things myself gives me a sense of pride — once I found a beautiful hidden beach that no guide would have shown me." },
+      { q: "学习时安静 vs 噪音", eq: "Do you prefer studying in a quiet room or with some noise? Explain why.", a: "I prefer some noise. First, a completely quiet room makes me sleepy — for example, I start yawning in a silent library after ten minutes. Second, regular noise keeps me alert — the background music in a café actually helps me focus for hours." },
+      { q: "Describe 2 ways fashion styles 15 years ago and now are similar and describe 2 ways they can be different.", eq: "Describe 2 ways fashion styles 15 years ago and now are similar and describe 2 ways they can be different.", a: "In some ways, fashion is similar. First, jeans and T-shirts are still popular — people wear them everywhere, just like fifteen years ago. Second, suits are still standard for business meetings. But they can be different: clothes are more casual now, even in offices, and technology has added items like smart watches." },
+      { q: "Describe two ways that a pilot and an astronaut are similar.", eq: "Describe two ways that a pilot and an astronaut are similar.", a: "They are similar in two ways. First, both fly vehicles — a pilot flies airplanes and an astronaut flies spacecraft, like two versions of the same job. Second, both need serious training — for example, both practice emergencies for hundreds of hours before their first real flight." },
+      { q: "Do you prefer shopping online or in a physical store? Explain why.", eq: "Do you prefer shopping online or in a physical store? Explain why.", a: "I prefer shopping online. First, it's convenient — for example, I can order groceries from my phone at midnight, and they arrive the next morning. Second, it's easy to compare prices and read reviews — last month I checked five stores in ten minutes and saved twenty percent." },
+      { q: "What are two things that make a good leader?", eq: "What are two things that make a good leader?", a: "I think two things make a good leader. First, good communication — for example, a great leader listens to everyone's ideas in a meeting before making a decision. Second, responsibility — when a project fails, a good leader takes the blame, and when it succeeds, the team gets the credit." },
+      { q: "Do you think it's better to have many friends or a few close friends? Explain why.", eq: "Do you think it's better to have many friends or a few close friends? Explain why.", a: "I think a few close friends are better. First, close friends really support me — for example, when I was sick, my best friend brought me food every day. Second, deep friendships are more relaxing — with too many friends, relationships can stay shallow." },
+      { q: "Do you think it's important for people to travel to other countries? Explain why.", eq: "Do you think it's important for people to travel to other countries? Explain why.", a: "Yes, it is important. First, it opens your mind — for example, after visiting Thailand, I understood how differently people live and think. Second, it builds confidence — once I got lost in a foreign city, and solving that problem by myself made me much braver." },
+      { q: "Do you think people should work a four-day week instead of five? Explain why.", eq: "Do you think people should work a four-day week instead of five? Explain why.", a: "Yes, a four-day week is better. First, people rest more and work more productively — for example, after a long weekend, I always finish my tasks faster. Second, the extra day can go to family, hobbies, and new skills — I would use mine for cooking classes and visiting my parents." },
+      { q: "What are two advantages and two disadvantages of online education?", eq: "What are two advantages and two disadvantages of online education?", a: "The advantages: it's flexible — you can study anywhere, anytime — and it's usually cheaper than a classroom course. The disadvantages: students may feel lonely without classmates, and it's easy to lose focus at home — for example, my phone is always nearby when I study." },
+      { q: "What are two things that make a city a good place to raise children?", eq: "What are two things that make a city a good place to raise children?", a: "I think two things are important. First, safety — for example, clean streets, good hospitals, and low crime let kids play outside freely. Second, education and green spaces — good schools, parks, and libraries give children places to learn, play, and make friends." },
+      { q: "Do you think it's important for people to have hobbies? Explain why.", eq: "Do you think it's important for people to have hobbies? Explain why.", a: "Yes, hobbies are very important. First, they help people relax and reduce stress — for example, one hour of cycling clears my mind completely after a busy week. Second, they bring new friends — I joined a photo club and met many people who share my interests." }
+    ]
+  }
+};
+
+// Chinese explanations (朗读时用英文原文；讲解用中文解析)
+const EXP = {
+  partA: [
+    "问：应聘工作的人叫什么？答案是 job applicant（求职者）。applicant 重音在中间的 PLI，是商务高频词。",
+    "问：什么器官给全身供血？答案是 the heart（心脏）。注意 heart 不是 head。",
+    "问：提高库存水平会降低缺货风险，还是增加仓储成本？答案是两者都会（Both）。这是供应链的权衡（trade-off）概念。",
+    "问：早上把面包烤得焦脆的电器是什么？答案是 a toaster（烤面包机）。易混词：roast 是烤肉。",
+    "问：由细小岩石颗粒形成、通常在沙滩上的物质？答案是 sand（沙子）。",
+    "问：热带气候的旱季叫什么？答案是 the dry season（旱季）。雨季是 rainy/wet season。",
+    "问：以长鼻子和大耳朵著称的动物？答案是 an elephant（大象）。",
+    "问：白天照看小孩的人？答案是 a babysitter（临时保姆）。",
+    "问：保证供应商按预定价格在一段时间内供货的合同？答案是 a fixed-price contract（固定价格合同），商务必背词。",
+    "问：水冷冻后变成什么？答案是 ice（冰）。",
+    "问：酿蜜的小昆虫？答案是 a bee（蜜蜂）。",
+    "问：腿中间的关节？答案是 the knee（膝盖），注意 k 不发音。",
+    "问：体育锦标赛冠军队伍获得的大金属杯？答案是 a trophy（奖杯）。",
+    "问：晚上睡觉用的家具？答案是 a bed（床）。",
+    "问：显示公司在某一时点资产、负债和权益的财务报表？答案是 a balance sheet（资产负债表），三大报表之一。",
+    "问：往饮料里加冰，饮料变热还是变凉？答案是 colder（更凉）。",
+    "问：给水果增甜用糖还是胡椒？答案是 sugar（糖）。",
+    "问：去除衣服褶皱的电器？答案是 an iron（熨斗），iron 同时也指铁。",
+    "问：着火时的气味？答案是 smoke（烟）。",
+    "问：标准沙发有几条腿？答案是 four（四条）。",
+    "问：画画、做雕塑的人统称？答案是 artists（艺术家）。",
+    "问：飞行员是开喷气机还是开火车？答案是 fly a jet（开喷气机）。",
+    "问：坐火车需要购买什么？答案是 a train ticket（火车票）。",
+    "问：东、南、西之后的第四个方向？答案是 north（北）。顺序：东南西北 east, south, west, north。",
+    "问：餐厅里食物和饮料的清单？答案是 a menu（菜单）。",
+    "问：订日报，一周收几期？答案是 seven（七期），每天一期，考乘法常识。",
+    "问：对幽默事物的声音反应？答案是 laughter（笑声），laugh 的名词形式。",
+    "问：勺子和盘子哪个大？答案是 a plate（盘子）。",
+    "问：海洋和湖哪个大？答案是 an ocean（海洋）。ocean > sea > lake。",
+    "问：黄、红、橙属于什么类别？答案是 colors（颜色）。",
+    "问：Alex 推迟了活动，是更早还是更晚举行？答案是 later（更晚）。delay = 推迟，反义：bring forward 提前。",
+    "问：常用于项链的贵重黄色金属？答案是 gold（黄金）。",
+    "问：帮病人看病开药的人？答案是 a doctor（医生）。",
+    "问：非常小是 tiny 还是 enormous？答案是 tiny（极小）。enormous 是巨大，正好相反。",
+    "问：骑马的运动叫什么？答案是 horse riding（骑马）。",
+    "问：产羊毛的动物？答案是 sheep（绵羊）。发音注意与 ship（船）区分：sheep 长音。",
+    "问：两轮、脚踩驱动的交通工具？答案是 a bicycle（自行车）。",
+    "问：书里的一张张纸叫什么？答案是 pages（页）。",
+    "问：食物闻着臭、看着发绿，是新鲜还是腐烂？答案是 rotten（腐烂的）。",
+    "问：在医院协助医生照顾病人的人？答案是 a nurse（护士）。",
+    "问：球落地能弹起，是橡胶还是玻璃？答案是 rubber（橡胶）。",
+    "问：医院里做手术的房间？答案是 an operating room（手术室）。",
+    "问：人非常高，是 towering 还是 short？答案是 towering（高耸），tower 塔 → 像塔一样高。",
+    "问：森林里高大的绿色植物？答案是 trees（树）。",
+    "问：成熟番茄的颜色？答案是 red（红色）。",
+    "问：小猫叫什么？答案是 a kitten（幼猫）。",
+    "问：在冰上把石头滑向目标的运动？答案是 curling（冰壶）。",
+    "问：你更可能在杂货店（grocery store）买到锯子吗？常识题答 no（不可能）。saw = 锯子；杂货店只卖食品日用品。",
+    "问：成熟的香蕉是什么颜色？答案是 yellow（黄色）。ripe = 成熟的；没熟的香蕉是 green。",
+    "问：Sean 正在炉子上做饭，他最可能在哪个房间？答案是 the kitchen（厨房）。stove = 炉灶。",
+    "问：以设计建筑为生的职业是什么？答案是 an architect（建筑师）。注意和工程师 engineer 区分。",
+    "问：我有一打鸡蛋，有几个？答案是 twelve（12 个）。a dozen = 一打 = 12；half a dozen = 6。",
+    "问：因为违法而要交的钱叫什么？答案是 a fine（罚款）。fine 作名词 = 罚款，作形容词 = 好的。violate the law = 违法。",
+    "问：加进汽车让它跑起来的液体叫什么？答案是 gasoline（汽油），口语说 gas，英式说 petrol。",
+    "问：学习过去的人和事的学科是什么？答案是 history（历史）。",
+    "问：市场上人太多，是拥挤还是空？答案是 crowded（拥挤的）。反义词 empty（空荡的）。",
+    "问：新应聘者的简历很糟糕，是糟糕还是令人印象深刻？答案是 terrible（糟糕的）。awful = terrible；impressive 是褒义。",
+    "问：在法庭上有权做出法律裁决的人叫什么？答案是 a judge（法官）。court = 法庭；别混 jury（陪审团）。",
+    "问：冷天里让手暖和，小孩该戴手套还是穿靴子？答案是 gloves（手套）。注意题目问的是 hands，boots 是保脚的。",
+    "问：网站持续更新，信息是旧的还是最新的？答案是 current（最新的）。反义词 outdated（过时的）。",
+    "问：路有很多弯，是直的还是蜿蜒的？答案是 winding（蜿蜒的）。straight = 直的。",
+    "问：驾驶飞机的人叫什么？答案是 a pilot（飞行员）。",
+    "问：测量温度的仪器是什么？答案是 a thermometer（温度计）。词根 therm = 热。",
+    "问：测量长度的工具是什么？答案是 a ruler（尺子）。",
+    "问：杯子只装了一半，是半满还是全满？答案是 half full（半满）。completely = 完全地。",
+    "问：用桨划动的狭长小船叫什么？答案是 a canoe（独木舟），说 a kayak（皮划艇）也对。paddle = 桨。",
+    "问：头上长着眼鼻嘴的前部叫什么？答案是 the face（脸）。",
+    "问：修水管和水龙头的人叫什么？答案是 a plumber（水管工）。tap = 水龙头（美式 faucet）。",
+    "问：包裹地球的空气层叫什么？答案是 the atmosphere（大气层）。",
+    "问：苹果切一半有几块？答案是 two（两块）。cut in half = 切成两半。",
+    "问：人们用来过河的大型构造叫什么？答案是 a bridge（桥）。",
+    "问：教室里用来写字的平面叫什么？答案是 a blackboard（黑板），说 a whiteboard（白板）也对。",
+    "问：用来吃饭的扁平木制或金属物件叫什么？答案是 a plate（盘子）。",
+    "问：剧院里演员表演的升高台面叫什么？答案是 a stage（舞台）。",
+    "问：用来开锁的小金属工具是什么？答案是 a key（钥匙）。",
+    "问：标准汽车有几个轮子？答案是 four（四个）。",
+    "问：蜡烛点燃后，火焰是热的还是冷的？答案是 hot（热的）。flame = 火焰。",
+    "问：用来近距离观察极小物体的设备叫什么？答案是 a microscope（显微镜）。micro = 微小；望远镜是 telescope。",
+    "问：太阳落山的时刻叫什么？答案是 sunset（日落），dusk（黄昏）也对。反义 sunrise（日出）。",
+    "问：路走到头没法再走叫什么？答案是 a dead end（死路）。highway = 高速公路。",
+    "问：会议内容的正式书面记录叫什么？答案是 the minutes（会议纪要）。注意此义用复数。",
+    "问：治疗和填补牙洞的人叫什么？答案是 a dentist（牙医）。cavity = 蛀洞。",
+    "问：液体很稠、流动很慢，是稀还是稠？答案是 viscous（黏稠的）。thick = 稠，thin = 稀。",
+    "问：画家用来撑画布的木质结构叫什么？答案是 an easel（画架）。canvas = 画布。",
+    "问：夜里月亮完全可见叫什么？答案是 a full moon（满月）。new moon = 新月（看不见月亮）。",
+    "问：在电视上播报新闻的人叫什么？答案是 a news anchor（新闻主播），newscaster 也对。",
+    "问：火车停靠载客的地方叫什么？答案是 a train station（火车站）。",
+    "问：做面包、蛋糕和糕点的人叫什么？答案是 a baker（面包师）。bakery = 面包店。",
+    "问：美国正北方的国家是哪个？答案是 Canada（加拿大）。正南方是 Mexico。",
+    "问：家里专门用来洗漱沐浴的房间叫什么？答案是 a bathroom（浴室）。",
+    "问：短时间内下得非常大的雨叫什么？答案是 a downpour（倾盆大雨）。pour = 倾倒。",
+    "问：地球运行到太阳和月亮之间的事件叫什么？答案是 a lunar eclipse（月食）。lunar = 月的；日食 solar eclipse。",
+    "问：蜡烛燃尽后，火焰是灭了还亮着？答案是 it has gone out（熄灭了）。go out = （火）熄灭。",
+    "问：恐高的人在高层建筑上是舒服还是难受？答案是 uncomfortable（不舒服）。afraid of heights = 恐高。",
+    "问：生日派对上常见的甜烤食品是什么？答案是 a cake（蛋糕）。",
+    "问：用手势指挥交通的人叫什么？答案是 a traffic officer（交警）。",
+    "问：在医院里做手术的人叫什么？答案是 a surgeon（外科医生）。"
+  ],
+  partB: [
+    [ // 组1
+      "如果没有灯笼（lantern），我们就只好用手电筒（flashlight）。",
+      "我只是想确认一下，你能不能在晚上八点前完成。confirm = 确认。",
+      "有人觉得这幅插图（illustration）难以理解吗？difficulty understanding = 难以理解。",
+      "你做完之后，请把报告发给我。once you're done = 一做完。",
+      "永远记得带上你的外套。",
+      "这条蜿蜒（winding）的长路经过一片高级（exclusive）海滩。",
+      "火车的声音在城市的任何地方都能听到。",
+      "我不在的时候，园丁们修剪（mow）了干草。",
+      "我听不见这条语音留言。",
+      "优先权提供给宿舍（dormitory）住户。Priority is provided to... 是倒装强调句式。",
+      "能否请您解释一下所有的安全隐患？Would you kindly... 是礼貌请求。",
+      "我的提案（proposal）被拒绝了，因为数据不可靠（reliable）。注意 data were 正式用法。",
+      "茶在沙发上留下了污渍（stain）。leave stains on = 留下污渍。",
+      "你介意帮我拿一下那些东西吗？Would you mind + doing。",
+      "你知道销售报告应该写多长吗？be supposed to = 应该。",
+      "这个解释对我来说完全讲不通。make sense = 说得通。"
+    ],
+    [ // 组2
+      "我们不应该给您造成任何不便（inconvenience）。",
+      "至于我们之前的那次讨论，忘了吧。As for... = 至于。",
+      "拿到最新版本（edition）需要多长时间？",
+      "你在看什么呢？",
+      "他们环国旅行时，常常在星空下休息。",
+      "开始这个项目之前，你应该查阅手册（manual）里的所有流程（procedures）。",
+      "我向你保证（assurance），我们很快就能把它改好。in no time = 立刻。",
+      "您有什么具体的要求或偏好吗（preferences）？",
+      "Emily 添加了几张她新生孙女的照片。newborn = 新生的。",
+      "Kayla 从来不买超过二十美元的衣服。cost over $20 = 价格超过20美元。",
+      "你介意让我们搭个车吗？give us a ride = 载我们一程。",
+      "你预计有多少人出席（attendees）这次会议？be present at = 出席。",
+      "我得去糕点店（pastry shop）买今晚晚餐吃的甜点。",
+      "你能问问邻居他们家是不是也停电了吗？electricity is out = 停电。",
+      "你拿到那个包裹（parcel）的快递单号（tracking number）了吗？",
+      "如果你遇到任何困难，请联系我们的客服助理。encounter = 遭遇，reach out to = 联系。"
+    ],
+    [ // 组3
+      "我下班回家的路上会顺路买点菜。pick up = 顺路买，on my way home = 回家路上。",
+      "我已经很久没见过这么美的日落了。",
+      "你能记得童年的许多细节吗？childhood = 童年。",
+      "这场慈善跑为儿童医院筹集了超过一万五千美元。raise money = 筹款。",
+      "火车大约晚点十五分钟。behind schedule = 晚点，反义：on time。",
+      "我觉得这场考试最难的部分是听力。challenging = 有挑战性的。",
+      "你觉得带这么大一笔现金安全吗？a large amount of cash = 大额现金。",
+      "公众演讲研讨会十点整开始。sharp = 整（点），如 10 AM sharp。",
+      "你喜欢几点吃晚饭？",
+      "一月一日之后，费率将大幅下调。considerably = 相当大地。",
+      "婚宴（wedding reception）上的食物非常美味。reception = 宴会/ reception 也有前台意思。",
+      "你访问过我们的网站吗？",
+      "又来到这里真好。It's good to be here again.",
+      "他每隔一个周六去当地的食品银行（food bank）做志愿者。every other Saturday = 每隔一个周六。",
+      "社区菜园对任何想种蔬菜的人开放。community garden = 社区菜园。",
+      "季度报告需要在周末之前审阅完毕。quarterly = 季度的。"
+    ],
+    [ // 组4
+      "她提到今年的会议将在线直播。stream online = 在线直播。",
+      "她以压倒性多数（a large majority）当选班长。elect = 选举。",
+      "她重新整理了归档系统，让文件更容易找到。filing system = 归档系统。",
+      "她没能参加毕业典礼，因为她当时在旅行。graduation = 毕业典礼。",
+      "他为了保险起见，提前两个小时到了机场。just to be safe = 以防万一。",
+      "这周末高速公路封路。road closure = 道路封闭。",
+      "他们决定在卖房之前先翻新（renovate）厨房。",
+      "我认为最重要的是保持积极（stay positive）。",
+      "她建议我们在公园而不是办公室见面。suggest that we meet = 虚拟语气建议。",
+      "这次展览展出了三十多位艺术家的作品。feature = 展出，works = 作品。",
+      "校园剧定于周五晚上在大礼堂（main hall）上演。",
+      "Sarah 被这个悬疑故事迷住了（hooked on），一直读到半夜之后。well past midnight = 远过半夜。",
+      "欢迎来我们的新店坐坐，位置很方便。Drop in = 顺便来访。",
+      "她不小心把橙汁倒进了麦片里，而不是牛奶。accidentally = 不小心地。",
+      "酒店因为延迟退房多收了我们的钱。charge extra for = 因…额外收费。"
+    ],
+    [ // 组5（109 题库）
+      "不是每个人都有和你一样的感受。the way (that) you do = 你的那种感受方式。",
+      "我以前从来没尝过像这样的味道。taste 作动词 = 尝起来；quite like this = 相当像这个。",
+      "办公室员工决定从新开的寿司店订午餐。order = 点/订（餐）；the new sushi place = 那家新寿司店。",
+      "他总是在吃早饭的同时看报纸。while eating = 边吃边（状语）。",
+      "你介意把暖气调高一点吗？挺冷的。turn up = 调大（音量/温度），反义 turn down；heating = 暖气。",
+      "能把音量调大一点吗？我几乎听不见说话的人。barely = 几乎不；speaker 这里指讲话者。",
+      "学校食堂现在提供更多素食选择。cafeteria = 自助食堂；vegetarian = 素食的；a wide range of = 各种各样的。",
+      "她主动提出开车送我去火车站。offer to do = 主动提出做某事；give sb a ride = 载某人一程。",
+      "新的办公家具下周初会送到。be delivered = 被配送；furniture 是不可数名词。",
+      "这家人决定去山里的小木屋度假。cabin = 小木屋；spend the holiday = 度假。",
+      "他为带来的不便道歉，并提出全额退款。apologize for = 为…道歉；a full refund = 全额退款。",
+      "我离开家之后才意识到熨斗没关。leave sth on = 让…一直开着没关；iron = 熨斗。",
+      "我想点每日特色菜，配一份凉拌卷心菜丝。daily special = 每日特餐；a side of = 一份配菜；coleslaw = 凉拌卷心菜。"
+    ]
+  ],
+  partC: [
+    "男士不愿坐飞机，因为他一飞就晕（gets sick from flying）。听到 sick / flying 即答案。",
+    "女士喜欢现在公寓的点是：附近咖啡馆多、方便（accessibility to cafes）。accessibility = 便利性。",
+    "归还骑行装备的时间：周末八点前（by eight on weekends）。注意 by + 时间 = 截止。",
+    "周六他们打算看一部新喜剧电影（a new comedy movie）。comedy = 喜剧。",
+    "对话发生的地点：餐厅（a restaurant）。听到点餐、餐桌类场景词即可判断。",
+    "餐厅的问题是空调不工作（air conditioners are not working）。",
+    "女士熬夜是因为打游戏比赛（video game competition）。",
+    "男士订的蛋糕口味：红丝绒（red velvet）。",
+    "电视音频的问题是音量设得太低（volume was set too low）。",
+    "味道觉得熟悉，因为是祖母的配方（grandmother's recipe）。recipe = 食谱/配方。",
+    "音乐会票订不了，因为卖光了（sold out）。",
+    "女士喜欢美术课是因为老师的个别关注（personal attention from the teacher）。",
+    "半程马拉松在十月（October）。half-marathon = 半马。",
+    "空调可能的问题是滤网一直没换（the filter hasn't been changed）。filter = 滤网。",
+    "笔记本电脑的问题：随机自动关机（keeps shutting down randomly）。",
+    "男士熬夜到凌晨三点，因为他在赶作业（finishing his assignments）。",
+    "女士要修的是靴子——鞋跟断了（her boot, the heel broke off）。heel = 鞋跟。",
+    "对话：男士觉得熨斗还插着电就出了门（left the iron plugged in at home），女士说危险让他回去看，他说请邻居帮忙去关。答案：the iron still plugged in（熨斗还插着电）。plug in = 插电。",
+    "对话：本来约今晚看电影，男士改约周五；女士说新动作片（action film）周五上映很想看；男士周五要加班，问场次后约了 9 点。答案：the new action film。come out = 上映。",
+    "对话：男士约明早打网球，女士要出差几天，改到下周；男士说到时打电话、他去订场地（reserve a court）。他们在安排：下周打网球（a tennis game next week）。",
+    "对话：坐公交还是走路去博物馆？女士说步行只要 15 分钟、天气又好；男士同意并提议顺路买咖啡。答案：they'll walk（走路去）。",
+    "对话：女士想给卧室换颜色，男士喜欢现在的颜色；女士想要浅一点的颜色，比如淡绿色，感觉更放松。答案：pale green（淡绿色）。",
+    "对话：公司开语言课，有法语、西班牙语和中文；男士想学 Mandarin（中文），报名要填公司内网的表格。sign up = 报名；intranet = 内网。",
+    "对话：车险要续保，保费涨了 15%；男士建议货比三家（shopping around）；女士说在同一家公司用了好多年。答案：15 percent。premium = 保费。",
+    "对话：奶奶下周满 90 岁要办派对；不是惊喜派对——她说自己年纪太大经不起惊喜，只想要所有孙辈到场。答案：all her grandchildren to be there。turn 90 = 满 90 岁。",
+    "对话：女儿要戴牙套，正畸医生说治疗约要两年；保险只报销一部分，自付约 2000 美元。答案：about two years。braces = 牙套；out of pocket = 自掏腰包。",
+    "对话：男士的油快用完了，最近的加油站在 20 公里外；女士说应该撑得到、油箱没完全空。他担心在高速上没油（running out of gas on the highway）。注意与熨斗那题区分：都问 worried about，答案不同。stranded = 被困在路上。",
+    "对话：女士想重新布置客厅：把沙发挪到面向窗户（face the window），书架靠另一面墙。答案：to face the window。rearrange = 重新布置。"
+  ],
+  partD: [
+    [ // 故事1
+      "故事回顾：下雨天 Eva 请 Isabella 带孩子来家里玩（for their kids to play inside）。为什么请 → 因为下雨，孩子只能室内玩。",
+      "茶是怎么洒的：Isabella 的儿子在沙发上跳，打翻了茶（jumped on the couch and spilled it）。",
+      "Isabella 建议用醋（vinegar）去茶渍——结果反而更糟。考点：vinegar 醋。"
+    ],
+    [ // 故事2
+      "Nathan 每顿都点外卖，因为他不会做饭（didn't know how to cook）。",
+      "Nathan 选择做的第一样东西：香肠（sausages）。",
+      "Nathan 要清理微波炉，因为香肠在微波炉里炸了（the sausages blew up）。blow up = 爆炸。"
+    ],
+    [ // 故事3
+      "青少年来之前 Kelly 的心情：平静满足（calm and content）。",
+      "Kelly 被激怒的原因：青少年在她旁边大声放音乐（played loud music near her）。",
+      "让 Kelly 重新放松下来的原因：音响没电了（the speakers ran out of batteries）。run out of = 耗尽。"
+    ],
+    [ // 故事4
+      "Austin 做饭时发生的事：太多辣椒粉掉进去了（too much chili powder fell in）。chili powder = 辣椒粉。",
+      "Austin 是给室友做的饭（for his roommates）。",
+      "室友的反应：假装不辣（they pretended it wasn't spicy）。pretend = 假装。"
+    ],
+    [ // 故事5
+      "Mrs. Wong 创办合唱团的原因：为了付不起音乐课的学生（couldn't afford music lessons）。",
+      "合唱团在哪里演出：社区活动和养老院（community events and nursing homes）。",
+      "在全国音乐节上发生了什么：他们获得了全场起立鼓掌（a standing ovation）。"
+    ],
+    [ // 故事6
+      "洪水前下了多久的雨：三天（three days）。",
+      "当地学校被用作：临时避难所（a temporary shelter）。",
+      "政府事后修建了：新的排水系统（a new drainage system）。drainage = 排水。"
+    ],
+    [ // 故事7
+      "为什么这次面谈重要：成败在此一举——他们将被告知营业执照（business permit）批不批，之前投入了大量时间、工作和金钱。be granted = 被批准。",
+      "带儿子的原因：找不到临时保姆（hadn't been able to get a babysitter）。take along = 随身带上。",
+      "秒批的原因：面试官更想把吵闹的儿子请出大楼（get their noisy son out of the building）。misbehave = 捣蛋。"
+    ],
+    [ // 故事8
+      "频率：每天放学后都打（every day after school）。How often 问频率。",
+      "地点：学校体育馆（in the school gym）。gym = 体育馆/健身房。",
+      "老师的惊喜：组织了另一所学校的篮球队来和他们打比赛（organize another school's team to play with them）。虽然输了，但 Justin 很开心。"
+    ],
+    [ // 故事9
+      "想看的比赛：篮球赛（a basketball game）。sold out = 售罄。",
+      "在座位等她的人：两名员工（two employees）。",
+      "奖品：坐第一排、就在球员正后方（the first row, right behind the players）。to one's relief = 让人松了口气。"
+    ],
+    [ // 故事10
+      "紧张的原因：新学校的第一天，谁都不认识。",
+      "Sam 做的事：注意到 Oliver 独自坐着，邀请他坐到自己那桌（invited him to join his table）。",
+      "两人的共同点：都喜欢漫画书和电子游戏（comic books and video games）。have in common = 有共同点。"
+    ],
+    [ // 故事11
+      "Bruno 的举动：突然跑离小路冲进树林（ran off the trail into the woods）。trail = 山路。",
+      "登山者的遭遇：摔倒并扭伤了脚踝（fallen and twisted her ankle）。twist one's ankle = 扭脚踝。",
+      "Bruno 得到的奖励：当地登山俱乐部颁发的勇敢奖（a bravery award）。whistle = 吹口哨。"
+    ],
+    [ // 故事12
+      "开店原因：小镇上最近的书店也在一小时路程以外。",
+      "为孩子做的事：每周六上午免费阅读一小时（a free reading hour every Saturday）。",
+      "本地作者做的：捐出自己书的样书（donated copies of their books）。book club = 读书会。"
+    ],
+    [ // 故事13
+      "公园垃圾成灾的原因：垃圾桶不够（not enough trash cans）。litter = 垃圾。",
+      "清理量：一天收集了 200 袋垃圾（200 bags）。petition = 请愿；install = 安装。",
+      "获得的奖：环保奖（an environmental award）。"
+    ],
+    [ // 故事14
+      "组队年龄：70 岁（at the age of 70）。elderly = 年长的。",
+      "练习频率：每周三次（three times a week），在社区泳池。",
+      "奖牌：接力赛铜牌（a bronze medal in the relay event）。金银铜 = gold / silver / bronze。"
+    ],
+    [ // 故事15
+      "从业年限：修表 50 年。watchmaker = 钟表匠。",
+      "智能表流行后的反转：更多人想保养传统手表（preserve their traditional watches），生意反而更好。the opposite happened = 结果相反。",
+      "最忙的年份：最后十年（his last ten years）。"
+    ],
+    [ // 故事16
+      "提供的服务：为老人免费修电脑（free computer repair for elderly people）。senior = 老年人。",
+      "电脑的问题：中毒或软件过时（viruses or outdated software）。",
+      "获得的认可：镇议会颁的年度志愿者奖（volunteer of the year award）。town council = 镇议会。"
+    ]
+  ],
+  partE: [
+    "复述模板：Jessica 带着新相机在公园散步 → 看到一只红黑相间的鸟落在花上 → 鸟一动不动，她拍了张照 → 相机咔哒一响，鸟飞走了。按\"人 + 做了什么 + 结果\"说 4 个简单句。",
+    "复述模板：Amy 的学校每年给成绩最好的学生发奖 → 她全年努力、每场考试都考得好 → 好学生很多，她没指望得奖 → 年底校长宣布她得奖 → 她惊讶得差点把奖杯掉地上。关键词：prize / best grades / surprised / almost dropped。",
+    "复述模板：Tom 把伞忘在公交车上 → 发现后打电话给公交公司 → 对方让他去车站失物招领处 → 他不仅找回了伞，还找到了三个月前丢的围巾。关键词：umbrella / lost-and-found / scarf。",
+    "复述模板：一位女士错过了火车 → 下一班要等两小时 → 她在车站附近闲逛 → 在一家小古董店花 10 美元买了幅画 → 后来发现画值 5000 多美元 → 她总说误了那班火车是她遇过最幸运的事。关键词：missed / antique shop / worth / luckiest。",
+    "复述模板：两个邻居为院子之间栅栏的高度争执 → 一个说太高、另一个说正好 → 吵了好几周 → 最后决定问问其他邻居的意见 → 大家都说栅栏没问题 → 两人大笑、握手成了好朋友。关键词：fence / disagreement / good friends。",
+    "复述模板：一家搬到新城镇，孩子们担心交不到朋友 → 上学第一天妈妈在午餐盒里多装了饼干，让他们分给同学 → 放学前孩子们就交到了好几个新朋友 → 妈妈简单的建议完美生效。关键词：moved / cookies / share / new friends。",
+    "复述模板：一个男子决定一年里每天送出一件物品 → 从旧衣服、旧书这些不用的东西开始 → 几个月后开始送大家伙：家具、电器、甚至汽车 → 年底他说自己感觉更轻快更快乐 → 意识到自己需要的东西没想象中多。关键词：give away / possessions / lighter / happier。",
+    "复述模板：男孩训练自家的狗每天早上把报纸从前门送到屋里 → 邻居们很 impressed，问狗能不能也送他们家的报纸 → 很快狗有了自己的小路线 → 父母说这是狗学过的最有用的技能。关键词：deliver / newspaper / route / useful。",
+    "复述模板：一位旅行者错过了末班火车 → 只能在小镇车站过夜 → 车站工作人员给了他一条毯子和一杯热茶 → 两人聊了一整夜人生、旅行和梦想 → 他说与陌生人的这场对话是整个旅程的亮点。关键词：last train / blanket / conversation / highlight。",
+    "复述模板：一名学生在校园里发现珍稀蝴蝶 → 拍照给生物老师看 → 老师联系了大学教授 → 确认是该地区 50 多年没出现过的物种 → 校园被划为保护区。关键词：rare butterfly / professor / protected area。",
+    "复述模板：小女孩开始写感恩日记，每天写下三件感谢的事 → 一年后写了 1095 条 → 老师把这个点子分享给全班 → 很快每个学生都有了感恩日记 → 老师说班级氛围显著变好。关键词：gratitude journal / thankful / atmosphere。"
+  ],
+  partF: [
+    "话题：晚上出门玩还是待在家。结构：立场 → 理由1+例（周五在家看电影喝茶）→ 理由2+例（担心末班车）→ 收尾。目标 25-30 秒，每个理由都配一个具体小例子。",
+    "话题：早睡还是熬夜。结构：选早睡 → 理由1+例（11 点前睡、第二天精神好）→ 理由2+例（睡饱后上班专注）。关键词：refreshed（精神焕发）、productive（高效）。",
+    "话题：马拉松准备两件事。结构：总起 → 理由1+例（每周慢跑三次、慢慢加距离）→ 理由2+例（长跑前吃意面、每天多喝水）→ 收尾。关键词：endurance 耐力。",
+    "话题：了解其他文化的两件事。结构：总起 → 理由1+例（吃印度菜了解香料和习俗）→ 理由2+例（看意大利纪录片理解家庭文化）。",
+    "话题：电脑如何改变生活。结构：总说更简单 → 理由1+例（即时发消息代替等信件）→ 理由2+例（有问题立刻上网查、不用跑图书馆）。",
+    "话题：家长该不该替孩子选食物。结构：应该 → 理由1+例（侄子只吃零食）→ 理由2+例（蔬菜+蛋白质的均衡饮食让孩子长得健康）。",
+    "话题：要不要付钱让孩子干活。结构：不付 → 理由1+例（每天早上自己铺床成习惯）→ 理由2（帮家里做事是家庭成员的本分）。",
+    "话题：自驾游还是请导游。结构：自驾 → 理由1+例（随时进当地小馆子）→ 理由2+例（自己发现过一处没导游会带的隐秘海滩）。关键词：a sense of pride。",
+    "话题：学习时安静还是有噪音。结构：要有点噪音 → 理由1+例（安静图书馆十分钟就打哈欠）→ 理由2+例（咖啡馆背景乐能专注几小时）。",
+    "话题：15 年前与现在的时尚，2 同 2 异。结构：相似1（牛仔裤 T 恤人人都穿）+ 相似2（西装仍是商务标配）→ 不同1（现在更休闲、办公室也随便）+ 不同2（智能手表等科技单品）。",
+    "话题：飞行员和宇航员的两个相似点。结构：相似1+例（都驾驶飞行器，飞机 vs 飞船，同一种工作的两个版本）+ 相似2+例（首飞前都要演练数百小时应急）。",
+    "话题：网购 vs 实体店。结构：选网购 → 理由1+例（半夜手机下单、次日到）→ 理由2+例（十分钟比了五家店、省了 20%）。关键词：compare prices / reviews。",
+    "话题：好领导的两个特质。结构：沟通+例（做决定前先听每个人的想法）+ 担当+例（项目失败领导担责、成功归功团队）。关键词：give credit。",
+    "话题：多朋友 vs 少而精的知己。结构：选少而精 → 理由1+例（我生病时挚友天天送饭）→ 理由2（朋友太多关系容易浅 shallow）。",
+    "话题：出国旅行重不重要。结构：重要 → 理由1+例（去了泰国才理解不同生活方式）→ 理由2+例（在外国城市迷路、独自解决后变得更勇敢）。",
+    "话题：四天工作制。结构：支持 → 理由1+例（长周末后任务完成更快）→ 理由2+例（多出的一天上烹饪课、看父母）。关键词：productive / balanced。",
+    "话题：在线教育 2 优 2 劣。结构：优（灵活+便宜）→ 劣（没同学孤独 + 在家容易走神——手机就在手边）。",
+    "话题：适合养孩子的城市两要素。结构：安全+例（街道干净、医院好、犯罪率低，孩子能在外面自由玩）→ 教育绿地+例（好学校、公园、图书馆）。",
+    "话题：爱好的重要性。结构：重要 → 理由1+例（忙一周后骑一小时车、头脑彻底放空）→ 理由2+例（参加摄影社认识很多同好）。关键词：reduce stress。"
+  ]
+};
+
+// ---------- state ----------
+let currentPart = 'partA';
+let playing = false;
+let paused = false;
+let token = 0;          // cancellation token
+let repeat = false;
+let currentIndex = 0;   // index into flat visible list
+let hideAnswers = localStorage.getItem('versant-maskMode') !== 'false'; // default: Q&A masked
+const results = {};      // flatIndex -> 'ok' | 'near' | 'bad' (voice-answer results of current round)
+let playIndices = null;  // sequence of flat indices to play (null = all)
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function getVoices() {
+  return speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+}
+let voices = [];
+function refreshVoices() {
+  voices = getVoices();
+  const sel = $('voiceSel');
+  sel.innerHTML = '';
+  if (voices.length === 0) {
+    const opt = document.createElement('option');
+    opt.textContent = '(未检测到英语语音，将使用默认)';
+    sel.appendChild(opt);
+    return;
+  }
+  const preferred = ['Google US English', 'Samantha', 'Google UK English Female', 'Aaron', 'Karen', 'Daniel'];
+  voices.forEach((v, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    let label = v.name + ' (' + v.lang + ')';
+    opt.textContent = label;
+    sel.appendChild(opt);
+  });
+  for (const name of preferred) {
+    const idx = voices.findIndex(v => v.name === name);
+    if (idx >= 0) { sel.value = String(idx); break; }
+  }
+}
+speechSynthesis.onvoiceschanged = refreshVoices;
+refreshVoices();
+
+function speak(text, opts) {
+  return new Promise((resolve, reject) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.pitch = opts && opts.pitch ? opts.pitch : 1;
+    const v = voices[$('voiceSel').value];
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'en-US';
+    u.rate = parseFloat($('rate').value);
+    u.onend = () => resolve();
+    u.onerror = e => e.error === 'interrupted' || e.error === 'canceled' ? resolve() : reject(e);
+    speechSynthesis.speak(u);
+  });
+}
+
+async function waitWhilePaused(myToken) {
+  while (paused && myToken === token) await sleep(100);
+}
+
+// split long text into sentence chunks to avoid Chrome ~15s cutoff
+function splitSentences(text) {
+  return text.match(/[^.!?]+[.!?]+["']?\s*/g) || [text];
+}
+
+// ---------- flat list per part ----------
+function buildFlat(part, scope) {
+  const flat = [];
+  if (part === 'partA' || part === 'partC') {
+    DATA[part].items.forEach((it, i) => flat.push({ kind: 'qa', q: it.q, a: it.a, dialog: it.dialog || null, idx: i, exp: EXP[part][i] }));
+  } else if (part === 'partB') {
+    const groups = scope === 'all' ? DATA.partB.groups : [DATA.partB.groups[parseInt(scope)]];
+    groups.forEach((g, gi) => g.items.forEach((s, i) => {
+      const gIdx = scope === 'all' ? gi : parseInt(scope);
+      flat.push({ kind: 'sentence', text: s, groupTitle: g.title, idx: i, exp: EXP.partB[gIdx][i] });
+    }));
+  } else if (part === 'partD') {
+    DATA.partD.stories.forEach((st, si) => st.items.forEach((it, i) => flat.push({ kind: 'qa', q: it.q, a: it.a, storyTitle: st.title, passage: st.passage || null, idx: i, exp: EXP.partD[si][i] })));
+  } else if (part === 'partE') {
+    DATA.partE.items.forEach((it, i) => flat.push({ kind: 'sentence', text: it.text, idx: i, exp: EXP.partE[i] }));
+  } else if (part === 'partF') {
+    DATA.partF.items.forEach((it, i) => flat.push({ kind: 'qa', q: it.q, a: it.a, eq: it.eq || null, idx: i, exp: EXP.partF[i] }));
+  }
+  return flat;
+}
+
+function currentFlat() {
+  return buildFlat(currentPart, $('scopeSel').value);
+}
+
+// ---------- rendering ----------
+const PART_KEYS = ['partA', 'partB', 'partC', 'partD', 'partE', 'partF'];
+
+function renderTabs() {
+  const tabs = $('tabs');
+  tabs.innerHTML = '';
+  PART_KEYS.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (k === currentPart ? ' active' : '');
+    b.textContent = DATA[k].title;
+    b.onclick = () => { stop(); currentPart = k; currentIndex = 0; playIndices = null; resetResults(); renderTabs(); renderScope(); renderList(); refreshStats(); };
+    tabs.appendChild(b);
+  });
+}
+
+function renderScope() {
+  const sel = $('scopeSel');
+  sel.innerHTML = '';
+  if (currentPart === 'partB') {
+    [['all', '全部 5 组'], ['0', '第一组'], ['1', '第二组'], ['2', '第三组'], ['3', '第四组'], ['4', '第五组']]
+      .forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+  }
+  sel.style.display = currentPart === 'partB' ? '' : 'none';
+}
+
+function renderList() {
+  const list = $('list');
+  list.innerHTML = '';
+  const flat = currentFlat();
+  let lastGroup = null;
+  flat.forEach((it, i) => {
+    const gt = it.groupTitle || it.storyTitle;
+    if (gt && gt !== lastGroup) {
+      lastGroup = gt;
+      const h = document.createElement('div');
+      h.className = it.groupTitle ? 'group-title' : 'story-title';
+      h.textContent = gt;
+      list.appendChild(h);
+    }
+    const div = document.createElement('div');
+    div.className = 'item' + (i === currentIndex ? ' current' : '');
+    div.dataset.i = i;
+    const masked = hideAnswers; // all items (Q&A + sentences) are maskable
+    let inner = '';
+    if (it.kind === 'sentence') {
+      inner = '<div class="num">' + (it.idx + 1) + '</div><div class="body">'
+        + '<div class="q' + (masked ? ' masked' : '') + '"><span class="txt" title="点击朗读">' + esc(it.text) + '</span><span class="eye" title="显示/隐藏">' + (masked ? '👁' : '🙈') + '</span><span class="mic" title="语音回答">🎙</span></div>'
+        + '<div class="voice-result"></div>'
+        + '<div class="type-area" style="display:none"><input type="text" placeholder="输入英文答案，回车提交"><button class="btn-xs type-submit">✓</button></div>'
+        + '<div class="explain-bar"><button class="btn-xs explain-btn">💡 讲解</button> <button class="btn-xs type-btn">✏️ 手写</button></div><div class="explain-box"></div></div>';
+    } else {
+      let pre = '';
+      if (it.dialog) {
+        pre += '<div class="dialog-box' + (masked ? ' masked' : '') + '">'
+          + '<div class="box-head"><span class="eye" title="显示/隐藏">👁</span><span class="box-label">对话（点每一行朗读）</span></div>'
+          + it.dialog.map(l => '<div class="dlg-line" title="点击朗读本句"><span class="who">' + l[0] + '</span><span class="txt">' + esc(l[1]) + '</span></div>').join('')
+          + '</div>';
+      }
+      if (it.passage && it.idx === 0) {
+        pre += '<div class="passage-box' + (masked ? ' masked' : '') + '">'
+          + '<div class="box-head"><span class="eye" title="显示/隐藏">👁</span><span class="box-label">短文（点击朗读全文）</span></div>'
+          + '<div class="txt" title="点击朗读全文">' + esc(it.passage) + '</div>'
+          + '</div>';
+      }
+      inner = '<div class="num">' + (it.idx + 1) + '</div><div class="body">'
+        + pre
+        + '<div class="q' + (masked ? ' masked' : '') + '"><span class="txt" title="点击朗读">' + esc(it.q) + '</span><span class="eye" title="显示/隐藏">' + (masked ? '👁' : '🙈') + '</span></div>'
+        + (it.eq ? '<div class="eq' + (masked ? ' masked' : '') + '"><span class="txt" title="点击朗读">' + esc(it.eq) + '</span><span class="eye" title="显示/隐藏">' + (masked ? '👁' : '🙈') + '</span></div>' : '')
+        + '<div class="a' + (masked ? ' masked' : '') + '"><span class="txt" title="点击朗读">' + esc(it.a) + '</span><span class="eye" title="显示/隐藏">' + (masked ? '👁' : '🙈') + '</span><span class="mic" title="语音回答">🎙</span></div>'
+        + '<div class="voice-result"></div>'
+        + '<div class="type-area" style="display:none"><input type="text" placeholder="输入英文答案，回车提交"><button class="btn-xs type-submit">✓</button></div>'
+        + '<div class="explain-bar"><button class="btn-xs explain-btn">💡 讲解</button> <button class="btn-xs type-btn">✏️ 手写</button></div><div class="explain-box"></div></div>';
+    }
+    div.innerHTML = inner;
+    // eye icon: toggle visibility; text click: reveal + speak (explanation)
+    const qEl = div.querySelector('.q');
+    const aEl = div.querySelector('.a');
+    const wire = (el, text) => {
+      if (!el) return;
+      el.onclick = e => {
+        e.stopPropagation();
+        if (e.target.classList.contains('eye')) {
+          el.classList.toggle('masked');
+          const eye = el.querySelector('.eye');
+          eye.textContent = el.classList.contains('masked') ? '👁' : '🙈';
+        } else if (e.target.classList.contains('mic')) {
+          // handled by mic handler
+        } else {
+          // text click: read aloud only — visibility is controlled solely by the eye button
+          explain(text);
+        }
+      };
+    };
+    if (it.kind === 'sentence') {
+      wire(qEl, it.text);
+    } else {
+      wire(qEl, it.q);
+      wire(aEl, it.a);
+    }
+    // English prompt line (Part F): same eye/text-click behaviour
+    const eqEl = div.querySelector('.eq');
+    if (eqEl && it.eq) wire(eqEl, it.eq);
+    // dialog / passage boxes: eye = show/hide, clicking a line / the text reads it aloud
+    div.querySelectorAll('.dialog-box, .passage-box').forEach(box => {
+      box.onclick = e => {
+        e.stopPropagation();
+        if (e.target.classList.contains('eye')) {
+          box.classList.toggle('masked');
+          box.querySelector('.eye').textContent = box.classList.contains('masked') ? '👁' : '🙈';
+          return;
+        }
+        if (box.classList.contains('dialog-box') && it.dialog) {
+          const lines = box.querySelectorAll('.dlg-line');
+          for (let li = 0; li < lines.length; li++) {
+            if (lines[li].contains(e.target)) { speakLine(it.dialog[li][1], it.dialog[li][0] === 'M' ? 0.85 : 1.15); return; }
+          }
+        } else if (box.classList.contains('passage-box') && it.passage && e.target.closest('.txt')) {
+          explain(it.passage);
+        }
+      };
+    });
+    // mic: voice answer with auto-scoring against the hidden expected text
+    const micEl = div.querySelector('.mic');
+    const resultEl = div.querySelector('.voice-result');
+    if (micEl && resultEl && SR_SUPPORTED) {
+      const expected = it.kind === 'sentence' ? it.text : it.a;
+      micEl.onclick = e => { e.stopPropagation(); voiceAnswer(micEl, expected, resultEl, i); };
+    } else if (micEl) {
+      micEl.style.display = 'none';
+    }
+    // 💡 explanation button: show Chinese analysis + speak it with a Chinese voice
+    const expBtn = div.querySelector('.explain-btn');
+    const expBox = div.querySelector('.explain-box');
+    if (expBtn && expBox && it.exp) {
+      expBtn.onclick = e => {
+        e.stopPropagation();
+        if (expBox.textContent) {
+          expBox.textContent = '';
+          stop();
+        } else {
+          expBox.textContent = it.exp;
+          speakCN(it.exp);
+        }
+      };
+    } else if (expBtn) {
+      expBtn.style.display = 'none';
+    }
+    // ✏️ typed answer: input box + same auto-grading as voice
+    const typeBtn = div.querySelector('.type-btn');
+    const typeArea = div.querySelector('.type-area');
+    if (typeBtn && typeArea) {
+      const input = typeArea.querySelector('input');
+      const submit = typeArea.querySelector('.type-submit');
+      const expected = it.kind === 'sentence' ? it.text : it.a;
+      typeBtn.onclick = e => {
+        e.stopPropagation();
+        const show = typeArea.style.display === 'none';
+        typeArea.style.display = show ? 'flex' : 'none';
+        if (show) input.focus();
+      };
+      const doSubmit = () => {
+        const text = input.value.trim();
+        if (!text) return;
+        gradeAnswer(text, expected, resultEl, i);
+      };
+      submit.onclick = e => { e.stopPropagation(); doSubmit(); };
+      input.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') doSubmit(); };
+    }
+    list.appendChild(div);
+  });
+}
+
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlight() {
+  document.querySelectorAll('.item').forEach(el => {
+    const isCur = parseInt(el.dataset.i) === currentIndex;
+    el.classList.toggle('current', isCur);
+    if (isCur) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+}
+
+// ---------- speech recognition (voice answer) ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_SUPPORTED = !!SR;
+// phones: recognition and MediaRecorder cannot share the mic on Android Chrome — skip recording entirely there
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let recogActive = null;
+
+const NUMWORDS = { zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15', sixteen: '16', seventeen: '17', eighteen: '18', nineteen: '19', twenty: '20' };
+const STOPWORDS = new Set(['a', 'an', 'the', 'is', 'are', 'to', 'of', 'and']);
+
+function normWords(s) {
+  return (s || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim().split(' ')
+    .filter(Boolean).map(w => NUMWORDS[w] || w).filter(w => !STOPWORDS.has(w));
+}
+
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 1) return 2;
+  const dp = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let j = 1; j <= n; j++) {
+    let prev = dp[0]; dp[0] = j;
+    for (let i = 1; i <= m; i++) {
+      const tmp = dp[i];
+      dp[i] = Math.min(dp[i] + 1, dp[i - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[m];
+}
+
+function wordsMatch(w, x) {
+  if (w === x) return true;
+  if (w.length >= 4 && x.length >= 4 && lev(w, x) <= 1) return true;
+  // plural / tense stems: applicants ~ applicant, goes ~ go
+  const stem = s => s.replace(/(ies|es|s)$/, '');
+  return stem(w) === stem(x);
+}
+
+function scoreAnswer(heard, expected) {
+  const h = normWords(heard), e = normWords(expected);
+  if (!e.length) return 1;
+  if (!h.length) return 0;
+  let hit = 0;
+  for (const w of e) {
+    if (h.some(x => wordsMatch(w, x))) hit++;
+  }
+  return hit / e.length;
+}
+
+// shared grading: verdict UI + stats recording (used by both voice and typed answers)
+function gradeAnswer(heard, expected, resultEl, flatIdx) {
+  const score = scoreAnswer(heard, expected);
+  let cls, label;
+  if (!heard.trim()) { cls = 'bad'; label = '✗ 未识别到内容'; }
+  else if (score >= 0.7) { cls = 'ok'; label = '✓ 正确 (' + Math.round(score * 100) + '%)'; }
+  else if (score >= 0.4) { cls = 'near'; label = '△ 接近 (' + Math.round(score * 100) + '%)'; }
+  else { cls = 'bad'; label = '✗ 不对 (' + Math.round(score * 100) + '%)'; }
+  if (flatIdx !== undefined) results[flatIdx] = (cls === 'ok' ? 'ok' : cls === 'near' ? 'near' : 'bad');
+  resultEl.innerHTML = '<span class="heard-text">你: ' + esc(heard.trim() || '(无)') + '</span><span class="verdict ' + cls + '">' + label + '</span>';
+  refreshStats();
+}
+
+async function voiceAnswer(micEl, expected, resultEl, flatIdx) {
+  stop();
+  if (recogActive) { const r = recogActive; try { r.stop(); } catch (e) { /* ignore */ } return; } // second click: end & grade
+  micEl.classList.add('listening');
+  const silenceSec = Math.max(1, parseFloat($('silence') ? $('silence').value : 2.5));
+  resultEl.innerHTML = '<span class="heard-text">🎤 正在听…停顿 ' + silenceSec + ' 秒自动结束，或再点 🎙 结束作答</span>';
+
+  // record the mic alongside recognition so the answer can be played back after grading (desktop only)
+  let recorder = null, recChunks = [], recStream = null;
+  if (!IS_MOBILE) {
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(recStream);
+      recorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+      recorder.start();
+    } catch (e) { recorder = null; } // recording is optional; recognition still works
+  }
+  const killRecorder = () => {
+    if (recorder) { try { recorder.stop(); } catch (e) { /* ignore */ } recorder = null; }
+    if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ } }
+    recChunks = [];
+  };
+  const stopRecording = () => new Promise(res => {
+    if (!recorder) return res();
+    const fin = () => { try { recStream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ } res(); };
+    if (recorder.state === 'inactive') return fin();
+    recorder.onstop = fin;
+    try { recorder.stop(); } catch (e) { fin(); }
+  });
+
+  const finals = []; // each entry: array of alternative transcripts
+  let done = false, gotError = false, retried = false, sawAnyInterim = false, noRecRetry = false;
+  let lastActivity = Date.now(), startedAt = 0, silenceTimer = null;
+
+  const startRec = continuous => {
+    const r = new SR();
+    recogActive = r;
+    r.lang = 'en-US';
+    r.interimResults = true;
+    r.continuous = continuous;
+    r.maxAlternatives = 3;
+    startedAt = Date.now();
+    lastActivity = Date.now();
+    let interim = '';
+    r.onresult = e => {
+      lastActivity = Date.now();
+      interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        if (res.isFinal) {
+          const alts = [];
+          for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+          finals.push(alts);
+        } else {
+          interim += res[0].transcript;
+        }
+      }
+      if (interim) sawAnyInterim = true;
+      const shown = (finals.map(f => f[0]).join(' ') || interim || '…').trim();
+      resultEl.innerHTML = '<span class="heard-text">🎤 ' + esc(shown) + '</span>';
+    };
+    r.onerror = e => {
+      // Android: recording (MediaRecorder) holding the mic aborts recognition — retry once without recording
+      if ((e.error === 'aborted' || e.error === 'audio-capture') && recorder && !noRecRetry) {
+        noRecRetry = true;
+        killRecorder();
+        try { r.onend = null; r.onerror = null; r.onresult = null; } catch (err) { /* ignore */ }
+        setTimeout(() => startRec(true), 300);
+        return;
+      }
+      // Android: continuous sessions can die instantly with 'aborted' (no recorder involved) —
+      // retry once in non-continuous mode, the mode known to work on Android
+      if (e.error === 'aborted' && !retried && !finals.length && !sawAnyInterim
+          && Date.now() - startedAt < 2500) {
+        retried = true;
+        try { r.onend = null; r.onerror = null; r.onresult = null; recogActive.abort(); } catch (err) { /* ignore */ }
+        startRec(false);
+        return;
+      }
+      gotError = true;
+      finish();
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        resultEl.innerHTML = '<span class="verdict bad">麦克风被拒绝（' + e.error + '）— file:// 打开时 Chrome 无法记住授权，每次都会弹；点允许后<b>再点一次 🎙</b>即可。根治：用 HTTPS 地址打开</span>';
+      } else if (e.error === 'no-speech') {
+        resultEl.innerHTML = '<span class="verdict bad">没有听到声音（no-speech）— 离麦克风近一点、稍大声再试</span>';
+      } else if (e.error === 'audio-capture') {
+        resultEl.innerHTML = '<span class="verdict bad">无法访问麦克风设备（audio-capture）— 检查系统是否禁止了该浏览器的麦克风</span>';
+      } else if (e.error === 'aborted') {
+        // auto-probe the mic to tell permission problems apart from speech-service problems
+        resultEl.innerHTML = '<span class="verdict bad">识别被系统中断（aborted）— 正在自动检测原因…</span>';
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then(stream => {
+            stream.getTracks().forEach(t => t.stop());
+            resultEl.innerHTML = '<span class="verdict bad">识别被系统中断（aborted）· 麦克风采集正常 → 问题在 Chrome 语音识别服务：① 关掉其他 Chrome 标签页后重点 🎙 ② 设置→应用→Google（语音服务）→清除存储/更新 ③ 重启手机 ④ 换浏览器（Edge 等）打开本页</span>';
+          })
+          .catch(err => {
+            if (err.name === 'NotAllowedError') {
+              resultEl.innerHTML = '<span class="verdict bad">麦克风权限被拒 — 手机系统：设置→应用→Chrome→权限→麦克风→允许；页面权限：点地址栏 🔒→权限→允许麦克风。改完重点 🎙</span>';
+            } else {
+              resultEl.innerHTML = '<span class="verdict bad">识别被系统中断（aborted）· 麦克风异常（' + esc(err.name) + '）— 检查系统麦克风开关/其他占用麦克风的应用</span>';
+            }
+          });
+      } else if (e.error === 'network') {
+        resultEl.innerHTML = '<span class="verdict bad">识别服务网络错误（network）— 检查手机网络后重试</span>';
+      } else {
+        resultEl.innerHTML = '<span class="verdict bad">识别出错：' + esc(e.error) + '</span>';
+      }
+    };
+    r.onend = finish;
+    r.start();
+    clearInterval(silenceTimer);
+    // auto-end after silence (continuous mode never ends on its own); threshold from the slider
+    silenceTimer = setInterval(() => {
+      if (Date.now() - lastActivity > silenceSec * 1000) { try { r.stop(); } catch (e) { /* ignore */ } }
+    }, 500);
+  };
+
+  const finish = async () => {
+    if (done) return;
+    // some Android Chrome builds end continuous mode instantly with no audio — retry once in non-continuous mode
+    if (!retried && !gotError && !finals.length && !sawAnyInterim && Date.now() - startedAt < 1500) {
+      retried = true;
+      try { recogActive.abort(); } catch (e) { /* ignore */ }
+      startRec(false);
+      return;
+    }
+    done = true;
+    clearInterval(silenceTimer);
+    micEl.classList.remove('listening');
+    recogActive = null;
+    // pick the best-scoring combination of recognition alternatives
+    let candidates;
+    if (!finals.length) candidates = [''];
+    else if (finals.length === 1) candidates = finals[0].slice();
+    else {
+      const maxAlts = Math.max(...finals.map(f => f.length));
+      candidates = [];
+      for (let a = 0; a < maxAlts; a++) candidates.push(finals.map(f => f[Math.min(a, f.length - 1)]).join(' '));
+    }
+    let best = candidates[0] || '', bestScore = -1;
+    for (const c of candidates) {
+      const s = scoreAnswer(c, expected);
+      if (s > bestScore) { bestScore = s; best = c; }
+    }
+    gradeAnswer(best, expected, resultEl, flatIdx);
+    // attach answer playback after grading (gradeAnswer rewrites resultEl.innerHTML)
+    await stopRecording();
+    if (recChunks.length) {
+      if (resultEl._audioUrl) URL.revokeObjectURL(resultEl._audioUrl);
+      resultEl._audioUrl = URL.createObjectURL(new Blob(recChunks, { type: recChunks[0].type || 'audio/webm' }));
+      const au = document.createElement('audio');
+      au.controls = true;
+      au.preload = 'none';
+      au.src = resultEl._audioUrl;
+      au.style.cssText = 'display:block;height:28px;margin-top:4px;max-width:100%;';
+      resultEl.appendChild(au);
+    }
+  };
+
+  startRec(true);
+}
+
+// ---------- player ----------
+async function playItem(it, myToken) {
+  const gapSec = parseFloat($('gap').value);
+  if (it.kind === 'sentence') {
+    for (const s of splitSentences(it.text)) {
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+      await speak(s);
+    }
+  } else {
+    // Part C: read the dialogue first (M/F alternate pitch), then the question
+    if (it.dialog) {
+      for (const line of it.dialog) {
+        if (myToken !== token) return;
+        await waitWhilePaused(myToken);
+        await speak(line[1], { pitch: line[0] === 'M' ? 0.85 : 1.15 });
+        await sleep(250);
+      }
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+      await sleep(400);
+    }
+    // Part D: read the passage once before the story's first question
+    if (it.passage && it.idx === 0) {
+      for (const s of splitSentences(it.passage)) {
+        if (myToken !== token) return;
+        await waitWhilePaused(myToken);
+        await speak(s);
+      }
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+      await sleep(500);
+    }
+    const qSpeech = isEnglish(it.q) ? it.q : null;
+    if (qSpeech) {
+      for (const s of splitSentences(it.q)) {
+        if (myToken !== token) return;
+        await waitWhilePaused(myToken);
+        await speak(s);
+      }
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+      await sleep(gapSec * 1000);
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+    }
+    for (const s of splitSentences(it.a)) {
+      if (myToken !== token) return;
+      await waitWhilePaused(myToken);
+      await speak(s);
+    }
+  }
+}
+
+function isEnglish(s) { return /^[\x00-\xFF\u2014\u2018\u2019\u201C\u201D\u00A0]*$/.test(s); }
+
+// read a text aloud (English), sentence by sentence to avoid TTS cutoffs
+async function explain(text) {
+  stop();
+  if (!isEnglish(text)) return;
+  const myToken = token;
+  setStatus('🔊 朗读');
+  for (const s of splitSentences(text)) {
+    if (myToken !== token) break;
+    try { await speak(s); } catch (e) { break; }
+  }
+  if (myToken === token) setStatus('就绪');
+}
+
+// read a single dialogue line aloud (M/F get slightly different pitch)
+async function speakLine(text, pitch) {
+  stop();
+  const myToken = token;
+  setStatus('🔊 朗读');
+  try { await speak(text, { pitch: pitch || 1 }); } catch (e) { /* ignore */ }
+  if (myToken === token) setStatus('就绪');
+}
+
+// Chinese explanation: speak with a Chinese TTS voice
+function speakCN(text) {
+  stop();
+  const v = speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang) && /Ting|Tingting|婷| Mei|Yaoyao|female/i.test(v.name))
+    || speechSynthesis.getVoices().find(v => /^zh[-_]CN/i.test(v.lang))
+    || speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
+  const parts = text.match(/[^。？！]+[。？！]?/g) || [text];
+  setStatus('💡 中文讲解');
+  const myToken = ++token;
+  (async () => {
+    for (const p of parts) {
+      if (myToken !== token) return;
+      await new Promise(res => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-CN'; }
+        u.rate = 1.0;
+        u.onend = res; u.onerror = res;
+        speechSynthesis.speak(u);
+      });
+    }
+    if (myToken === token) setStatus('就绪');
+  })();
+}
+
+async function play() {
+  if (examActive) return;
+  if (playing && paused) { paused = false; setStatus('播放中'); return; }
+  if (playing) return;
+  playing = true; paused = false;
+  const myToken = ++token;
+  setStatus('播放中');
+  $('btnPlay').textContent = '⏸ 暂停';
+  const flat = currentFlat();
+  const seq = (playIndices && playIndices.length) ? playIndices : flat.map((_, i) => i);
+  let pos = seq.indexOf(currentIndex);
+  if (pos < 0) pos = 0;
+  while (true) {
+    if (myToken !== token) return;
+    currentIndex = seq[pos];
+    const it = flat[currentIndex];
+    if (!it) break;
+    highlight();
+    await playItem(it, myToken);
+    if (myToken !== token) return;
+    await sleep(400);
+    if (myToken !== token) return;
+    if (pos < seq.length - 1) {
+      pos++;
+    } else if (repeat) {
+      pos = 0;
+    } else {
+      break;
+    }
+  }
+  if (myToken === token) stop();
+}
+
+function pause() {
+  paused = true;
+  speechSynthesis.pause();
+  setStatus('已暂停');
+  $('btnPlay').textContent = '▶ 继续';
+}
+
+function stop() {
+  token++;
+  playing = false; paused = false;
+  playIndices = null; // leave wrong-list practice mode on stop
+  speechSynthesis.cancel();
+  setStatus('就绪');
+  $('btnPlay').textContent = '▶ 播放';
+}
+
+function setStatus(s) {
+  const el = $('status');
+  el.textContent = (playing && !paused ? '🔊 ' : '') + s;
+  el.classList.toggle('playing', playing && !paused);
+}
+
+// ---------- stats & explanation ----------
+const TIPS = {
+  partA: 'Part A 技巧：抓问题开头的关键词 —— What（名词答案）/ Which（二选一）/ How many（数字）/ If（逻辑推理）。答案大多是简短名词短语，答错时先点题目听清楚问什么。',
+  partB: 'Part B 技巧：复述题。先整句听懂（点句子朗读），注意连读和语调，再遮住跟读。生词：lantern 灯笼、illustration 插图、winding 蜿蜒、dormitory 宿舍、stain 污渍、parcel 包裹、renovate 翻新。',
+  partC: 'Part C 技巧：先听对话（M/F 两人轮流说，播题/考试时会自动先读对话），问题在对话之后。答案常跟在 because / but / so / actually 后面。先记住问题问的是原因(Why)、时间(When)还是地点(Where)，再对号入座。',
+  partD: 'Part D 技巧：每个故事先听/读短文，再记 3 个要点（起因 → 经过 → 结果），答案都是名词短语。把 16 个故事各读一遍再做题。',
+  partE: 'Part E 技巧：复述短文（30 秒）。听/读一遍后按"人 + 做了什么 + 结果"的顺序，用 4-5 个简单句复述。不追求原词，动词和结果说对就行。',
+  partF: 'Part F 技巧（拿分结构）：立场 → First 理由+一个具体小例子 → Second 理由+例子 → 说满 25-30 秒再收尾。官方要求 as much detail as you can——每个理由配一句例子是拉开 Speaking 分的关键。答错时点"讲解"听范例，再用自己的话复述。'
+};
+
+function resetResults() { Object.keys(results).forEach(k => delete results[k]); }
+
+function refreshStats() {
+  if ($('statsCard').style.display !== 'none') renderStats();
+}
+
+function renderStats() {
+  const card = $('statsCard');
+  const flat = currentFlat();
+  let ok = 0, near = 0, bad = 0, unanswered = 0;
+  const wrongList = [];
+  flat.forEach((it, i) => {
+    const v = results[i];
+    if (v === 'ok') ok++;
+    else if (v === 'near') near++;
+    else if (v === 'bad') bad++;
+    else unanswered++;
+    if (v === 'near' || v === 'bad') wrongList.push({ i, it });
+  });
+  const answered = ok + near + bad;
+  const rate = answered ? Math.round((ok + near * 0.5) / answered * 100) : 0;
+  let html = '<div style="font-weight:700;font-size:15px;margin-bottom:2px;">📊 本轮成绩 — ' + esc(DATA[currentPart].title) + '</div>'
+    + '<div class="stats-row">'
+    + '<div><span class="stat-num">' + flat.length + '</span>总题数</div>'
+    + '<div><span class="stat-num ok">' + ok + '</span>✓ 正确</div>'
+    + '<div><span class="stat-num near">' + near + '</span>△ 接近</div>'
+    + '<div><span class="stat-num bad">' + bad + '</span>✗ 错误</div>'
+    + '<div><span class="stat-num">' + unanswered + '</span>未作答</div>'
+    + '<div><span class="stat-num">' + rate + '%</span>得分</div>'
+    + '</div>';
+  if (answered === 0) {
+    html += '<div style="font-size:13px;color:var(--muted);">还没有作答记录 —— 用每条后面的 🎙 语音回答，答完这里会统计对错。</div>';
+  } else if (wrongList.length) {
+    html += '<div style="font-weight:700;font-size:13px;margin:6px 0 2px;">错题 / 不熟（点讲解听解析）</div>';
+    wrongList.forEach(w => {
+      const label = w.it.kind === 'sentence' ? w.it.text : (isEnglish(w.it.q) ? w.it.q : w.it.a);
+      const short = label.length > 60 ? label.slice(0, 60) + '…' : label;
+      html += '<div class="wrong-item"><span class="wtxt"><b>' + (w.it.idx + 1) + '.</b> ' + esc(short) + ' <span class="verdict ' + results[w.i] + '">' + (results[w.i] === 'bad' ? '✗' : '△') + '</span></span>'
+        + '<button class="btn" style="padding:3px 10px;font-size:12px;" onclick="gotoAndExplain(' + w.i + ')">🔊 听题</button></div>';
+    });
+    html += '<button class="btn" style="margin-top:8px;" onclick="practiceWrong()">🔁 只练这些错题</button> ';
+    html += '<button class="btn" style="margin-top:8px;" onclick="resetRound()">🔄 重新统计</button>';
+  } else {
+    html += '<div class="verdict ok" style="font-size:14px;">🎉 全部答对！可以切到下一个 Part 了。</div> '
+      + '<button class="btn" style="margin-top:8px;" onclick="resetRound()">🔄 重新统计</button>';
+  }
+  html += '<div class="tips">💡 ' + TIPS[currentPart] + '</div>';
+  card.innerHTML = html;
+}
+
+// jump to item, reveal it, then play Q -> gap -> A as explanation
+function gotoAndExplain(i) {
+  stop();
+  playIndices = null;
+  currentIndex = i;
+  const itemEl = document.querySelector('.item[data-i="' + i + '"]');
+  if (itemEl) {
+    itemEl.querySelectorAll('.q, .a, .eq, .dialog-box, .passage-box').forEach(el => {
+      el.classList.remove('masked');
+      const eye = el.querySelector('.eye');
+      if (eye) eye.textContent = '🙈';
+    });
+  }
+  highlight();
+  play();
+}
+
+// play only the wrong/unfamiliar items in order
+function practiceWrong() {
+  const flat = currentFlat();
+  const idxs = [];
+  flat.forEach((_, i) => { if (results[i] === 'bad' || results[i] === 'near') idxs.push(i); });
+  if (!idxs.length) return;
+  stop();
+  playIndices = idxs;
+  currentIndex = idxs[0];
+  highlight();
+  play();
+}
+
+function resetRound() {
+  resetResults();
+  renderStats();
+}
+
+// ---------- exam mode (shuffled, audio-only, auto-advance, auto-graded) ----------
+let examActive = false, examUserAbort = false, examSettle = null;
+let examPart = null, examScope = null, examCountRaw = '10';
+let examMode = 'part';   // 'part' = single-part shuffle; 'full' = full mock A→F
+let examItems = [];      // sequence entries: { part, scope, fi }
+let examResults = [];    // by exam position k: { heard, score, verdict }
+let examPrevStatsDisplay = 'none';
+
+// real-exam answer windows (seconds), spoken part intros, and the full-mock composition
+const PART_WINDOW = { partA: 15, partB: 15, partC: 15, partD: 15, partE: 30, partF: 40 };
+const PART_INTRO = {
+  partA: 'Part A. Short answers.',
+  partB: 'Part B. Listen and repeat.',
+  partC: 'Part C. Conversation.',
+  partD: 'Part D. Story questions.',
+  partE: 'Part E. Retell the story.',
+  partF: 'Part F. Give your opinion.'
+};
+const FULL_MOCK_PLAN = [['partA', 8], ['partB', 16], ['partC', 6], ['partD', 2], ['partE', 2], ['partF', 2]];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let examAudioCtx = null;
+function beep() {
+  try {
+    examAudioCtx = examAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = examAudioCtx.createOscillator(), g = examAudioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.connect(g); g.connect(examAudioCtx.destination);
+    o.start(); o.stop(examAudioCtx.currentTime + 0.18);
+  } catch (e) { /* ignore */ }
+}
+
+// Chinese TTS as an awaitable promise (used for partF topic prompts in exam)
+function speakZh(text, myToken) {
+  return (async () => {
+    const v = speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang) && /Ting|婷|Mei|Yaoyao/i.test(v.name))
+      || speechSynthesis.getVoices().find(v => /^zh[-_]CN/i.test(v.lang))
+      || speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
+    const parts = text.match(/[^。？！]+[。？！]?/g) || [text];
+    for (const p of parts) {
+      if (myToken !== undefined && myToken !== token) return;
+      await new Promise(res => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'zh-CN'; }
+        u.rate = 1.0;
+        u.onend = res; u.onerror = res;
+        speechSynthesis.speak(u);
+      });
+    }
+  })();
+}
+
+// headless recognition for exam: arms on first speech, ends on silence / 12s no-answer / 60s hard cap
+// also records the mic (MediaRecorder) so the answer can be played back in the report (desktop only)
+async function examRecognize(maxSec) {
+  let recorder = null, recChunks = [], recStream = null;
+  if (!IS_MOBILE) {
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(recStream);
+      recorder.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+      recorder.start();
+    } catch (e) { recorder = null; } // recording is optional; recognition still works
+  }
+  const killRecorder = () => {
+    if (recorder) { try { recorder.stop(); } catch (e) { /* ignore */ } recorder = null; }
+    if (recStream) { try { recStream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ } }
+    recChunks = [];
+  };
+  const stopRecording = () => new Promise(res => {
+    if (!recorder) return res();
+    const finish = () => {
+      try { recStream.getTracks().forEach(t => t.stop()); } catch (e) { /* ignore */ }
+      res();
+    };
+    if (recorder.state === 'inactive') return finish();
+    recorder.onstop = finish;
+    try { recorder.stop(); } catch (e) { finish(); }
+  });
+  let noRecRetry = false, examAbortedRetry = false;
+  return new Promise(resolve => {
+    const finals = [];
+    let interim = '', armed = false, settled = false, cur = null, timer = null;
+    const startedAt = Date.now(); let lastActivity = Date.now();
+    const silenceSec = Math.max(1, parseFloat($('silence') ? $('silence').value : 2.5));
+    const detach = r => { try { r.onend = null; r.onresult = null; r.onerror = null; } catch (e) { /* ignore */ } };
+    const settle = async () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(timer); examSettle = null;
+      if (cur) { detach(cur); try { cur.stop(); } catch (e) { /* ignore */ } }
+      await stopRecording();
+      const audioBlob = recChunks.length ? new Blob(recChunks, { type: recChunks[0].type || 'audio/webm' }) : null;
+      resolve({ finals, audioBlob });
+    };
+    examSettle = settle;
+    const startSession = continuous => {
+      const r = new SR();
+      cur = r;
+      r.lang = 'en-US'; r.interimResults = true; r.continuous = continuous; r.maxAlternatives = 3;
+      r.onresult = e => {
+        lastActivity = Date.now(); armed = true;
+        interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) {
+            const alts = [];
+            for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+            finals.push(alts);
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        $('examLive').textContent = (finals.map(f => f[0]).join(' ') || interim || '…');
+      };
+      r.onerror = e => {
+        // Android: recording (MediaRecorder) holding the mic aborts recognition — retry once without recording
+        if ((e.error === 'aborted' || e.error === 'audio-capture') && recorder && !noRecRetry) {
+          noRecRetry = true;
+          killRecorder();
+          detach(r);
+          setTimeout(() => startSession(true), 300);
+          return;
+        }
+        // Android: continuous sessions can die instantly with 'aborted' (no recorder involved) —
+        // retry once in non-continuous mode, the mode known to work on Android
+        if (e.error === 'aborted' && !armed && !examAbortedRetry && Date.now() - startedAt < 2500) {
+          examAbortedRetry = true;
+          detach(r);
+          try { r.abort(); } catch (err) { /* ignore */ }
+          setTimeout(() => startSession(false), 300);
+          return;
+        }
+        settle();
+      };
+      r.onend = () => settle();
+      r.start();
+      lastActivity = Date.now();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (armed && Date.now() - lastActivity > silenceSec * 1000) settle();
+        else if (Date.now() - startedAt > (maxSec || 60) * 1000) settle();
+      }, 400);
+    };
+    startSession(true);
+  });
+}
+
+function startExamWith(raw) {
+  const part = currentPart, scope = $('scopeSel').value;
+  const flat = buildFlat(part, scope);
+  if (!flat.length) return;
+  if (!SR_SUPPORTED) { alert('当前浏览器不支持语音识别（🎙），无法进行考试模式。请使用 Chrome / Safari，并用 localhost 或 HTTPS 打开。'); return; }
+  examMode = 'part';
+  examPart = part; examScope = scope; examCountRaw = raw;
+  const count = raw === 'all' ? flat.length : Math.max(1, parseInt(raw, 10) || 10);
+  const idxs = shuffle(flat.map((_, i) => i)).slice(0, Math.min(count, flat.length));
+  launchExam(idxs.map(fi => ({ part: part, scope: scope, fi: fi })));
+}
+
+function startFullExam() {
+  if (!SR_SUPPORTED) { alert('当前浏览器不支持语音识别（🎙），无法进行考试模式。请使用 Chrome / Safari，并用 localhost 或 HTTPS 打开。'); return; }
+  examMode = 'full';
+  const entries = [];
+  FULL_MOCK_PLAN.forEach(plan => {
+    const part = plan[0], n = plan[1];
+    const flat = buildFlat(part, 'all');
+    if (part === 'partD') {
+      // pick n whole stories; the passage plays once (before its first question), then all questions in a row
+      const starts = [];
+      flat.forEach((it, i) => { if (it.idx === 0) starts.push(i); });
+      shuffle(starts.map((_, s) => s)).slice(0, Math.min(n, starts.length)).forEach(s => {
+        const len = DATA.partD.stories[s].items.length;
+        for (let i = 0; i < len; i++) entries.push({ part: part, scope: 'all', fi: starts[s] + i });
+      });
+    } else {
+      shuffle(flat.map((_, i) => i)).slice(0, Math.min(n, flat.length)).forEach(fi => entries.push({ part: part, scope: 'all', fi: fi }));
+    }
+  });
+  launchExam(entries);
+}
+
+function launchExam(entries) {
+  stop();
+  examActive = true; examUserAbort = false;
+  examItems = entries;
+  examResults.forEach(r => { if (r && r.audioUrl) URL.revokeObjectURL(r.audioUrl); });
+  examResults = [];
+  $('examConfig').style.display = 'none';
+  $('examReport').style.display = 'none';
+  $('examRun').style.display = '';
+  $('examCard').style.display = '';
+  $('listCard').style.display = 'none';
+  examPrevStatsDisplay = $('statsCard').style.display;
+  $('statsCard').style.display = 'none';
+  $('btnExam').classList.add('active-toggle');
+  runExamLoop();
+}
+
+async function runExamLoop() {
+  const myToken = ++token;
+  let lastPart = null;
+  for (let k = 0; k < examItems.length; k++) {
+    if (myToken !== token) { endExam(); return; }
+    if (examUserAbort) break;
+    const e = examItems[k];
+    const flat = buildFlat(e.part, e.scope);
+    const it = flat[e.fi];
+    if (examMode === 'full' && e.part !== lastPart) {
+      lastPart = e.part;
+      $('examHead').textContent = DATA[e.part].title;
+      $('examLive').textContent = '';
+      $('examStatus').textContent = '⏳ ' + PART_INTRO[e.part];
+      await speak(PART_INTRO[e.part]);
+      await sleep(600);
+      if (myToken !== token) { endExam(); return; }
+      if (examUserAbort) break;
+    }
+    $('examHead').textContent = '第 ' + (k + 1) + ' / ' + examItems.length + ' 题 · ' + DATA[e.part].title;
+    $('examLive').textContent = '';
+    if (it.kind === 'sentence') {
+      $('examStatus').textContent = '🔊 播放短文…';
+      for (const s of splitSentences(it.text)) { if (myToken !== token) { endExam(); return; } await speak(s); }
+    } else {
+      if (it.dialog) {
+        $('examStatus').textContent = '🔊 播放对话…';
+        for (const line of it.dialog) {
+          if (myToken !== token) { endExam(); return; }
+          await speak(line[1], { pitch: line[0] === 'M' ? 0.85 : 1.15 });
+          await sleep(250);
+        }
+        await sleep(400);
+      }
+      if (it.passage && (examMode !== 'full' || it.idx === 0)) {
+        $('examStatus').textContent = '🔊 播放短文…';
+        for (const s of splitSentences(it.passage)) {
+          if (myToken !== token) { endExam(); return; }
+          await speak(s);
+        }
+        await sleep(400);
+      }
+      $('examStatus').textContent = '🔊 播放题目…';
+      const qText = (e.part === 'partF' && it.eq) ? it.eq : it.q;
+      if (isEnglish(qText)) {
+        for (const s of splitSentences(qText)) { if (myToken !== token) { endExam(); return; } await speak(s); }
+      } else {
+        await speakZh(qText, myToken);
+      }
+    }
+    if (myToken !== token) { endExam(); return; }
+    if (examUserAbort) break;
+    beep();
+    await sleep(300);
+    const winSec = PART_WINDOW[e.part] || 15;
+    const deadline = Date.now() + winSec * 1000;
+    $('examStatus').textContent = '🎤 请作答 · 剩 ' + winSec + ' 秒（说完停顿自动交卷）';
+    const countdown = setInterval(() => {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      $('examStatus').textContent = '🎤 请作答 · 剩 ' + left + ' 秒（说完停顿自动交卷）';
+    }, 500);
+    const { finals, audioBlob } = await examRecognize(winSec);
+    clearInterval(countdown);
+    if (myToken !== token) { endExam(); return; }
+    if (examUserAbort) break;
+    const expected = it.kind === 'sentence' ? it.text : it.a;
+    // pick best-scoring combination of recognition alternatives (same as manual mode)
+    let candidates;
+    if (!finals.length) candidates = [''];
+    else if (finals.length === 1) candidates = finals[0].slice();
+    else {
+      const maxAlts = Math.max(...finals.map(f => f.length));
+      candidates = [];
+      for (let a = 0; a < maxAlts; a++) candidates.push(finals.map(f => f[Math.min(a, f.length - 1)]).join(' '));
+    }
+    let best = '', bestScore = -1;
+    for (const c of candidates) {
+      const s = scoreAnswer(c, expected);
+      if (s > bestScore) { bestScore = s; best = c; }
+    }
+    examResults[k] = {
+      heard: best.trim(),
+      score: bestScore < 0 ? 0 : bestScore,
+      verdict: !best.trim() ? 'bad' : bestScore >= 0.7 ? 'ok' : bestScore >= 0.4 ? 'near' : 'bad',
+      audioUrl: audioBlob ? URL.createObjectURL(audioBlob) : null
+    };
+    $('examStatus').textContent = '✓ 已记录，进入下一题…';
+    await sleep(700);
+    if (myToken !== token) { endExam(); return; }
+  }
+  endExam();
+}
+
+function endExam() {
+  if (!examActive) return;
+  examActive = false;
+  if (examSettle) examSettle();
+  try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } // cut any in-flight question TTS on abort
+  $('examRun').style.display = 'none';
+  $('listCard').style.display = '';
+  $('statsCard').style.display = examPrevStatsDisplay || 'none';
+  let ok = 0, near = 0, bad = 0;
+  examResults.forEach(r => {
+    if (!r) return;
+    if (r.verdict === 'ok') ok++;
+    else if (r.verdict === 'near') near++;
+    else bad++;
+  });
+  const answered = ok + near + bad;
+  const total = examItems.length;
+  const score = total ? Math.round((ok + near * 0.5) / total * 100) : 0;
+  const examTitle = examMode === 'full' ? '完整模拟 A→F' : DATA[examPart].title;
+  let html = '<div style="font-weight:700;font-size:15px;margin-bottom:2px;">🎯 考试报告 — ' + esc(examTitle) + '（' + total + ' 题）</div>'
+    + '<div class="stats-row">'
+    + '<div><span class="stat-num">' + total + '</span>总题数</div>'
+    + '<div><span class="stat-num ok">' + ok + '</span>✓ 正确</div>'
+    + '<div><span class="stat-num near">' + near + '</span>△ 接近</div>'
+    + '<div><span class="stat-num bad">' + bad + '</span>✗ 错误</div>'
+    + '<div><span class="stat-num">' + (total - answered) + '</span>未作答</div>'
+    + '<div><span class="stat-num">' + score + '%</span>得分</div>'
+    + '</div>';
+  if (answered) {
+    const hasAudio = examResults.some(r => r && r.audioUrl);
+    html += '<div style="font-weight:700;font-size:13px;margin:6px 0 2px;">逐题结果（点"听题"回学习模式复习' + (hasAudio ? '，🎧 可回听自己的回答' : '') + '）</div>';
+    examItems.forEach((e, k) => {
+      const it = buildFlat(e.part, e.scope)[e.fi];
+      const r = examResults[k];
+      const label = it.kind === 'sentence' ? it.text : it.q;
+      const short = label.length > 46 ? label.slice(0, 46) + '…' : label;
+      const pfx = examMode === 'full' ? 'Part ' + e.part.slice(4).toUpperCase() + ' · ' : '';
+      const vcls = r ? r.verdict : '';
+      const vtxt = r ? (r.verdict === 'ok' ? '✓' : r.verdict === 'near' ? '△ ' + Math.round(r.score * 100) + '%' : '✗ ' + Math.round(r.score * 100) + '%') : '— 未作答';
+      const heard = r && r.heard ? '<span class="heard-text">你: ' + esc(r.heard.slice(0, 60)) + '</span>' : '';
+      const audio = r && r.audioUrl ? '<audio controls preload="none" src="' + r.audioUrl + '" style="height:28px;flex-basis:100%;"></audio>' : '';
+      html += '<div class="exam-row"><span class="wtxt"><b>' + (k + 1) + '.</b> ' + pfx + esc(short) + '</span>'
+        + heard + '<span class="verdict ' + vcls + '">' + vtxt + '</span>'
+        + '<button class="btn" style="padding:3px 10px;font-size:12px;" onclick="examListen(\'' + e.part + '\',' + e.fi + ',\'' + e.scope + '\')">🔊 听题</button>'
+        + audio + '</div>';
+    });
+  } else {
+    html += '<div style="font-size:13px;color:var(--muted);">没有已作答的题目。</div>';
+  }
+  html += '<div style="margin-top:10px;">'
+    + '<button class="btn" onclick="examRestart()">🔁 再考一轮（重新乱序）</button> '
+    + '<button class="btn" onclick="examClose()">收起</button></div>';
+  $('examReport').innerHTML = html;
+  $('examReport').style.display = '';
+}
+
+function examListen(partKey, fi, scope) {
+  examClose();
+  if (currentPart !== partKey || (partKey === 'partB' && $('scopeSel').value !== scope)) {
+    currentPart = partKey;
+    renderTabs();
+    renderScope();
+    if (partKey === 'partB') $('scopeSel').value = scope;
+    resetResults();
+    renderList();
+    refreshStats();
+  }
+  gotoAndExplain(fi);
+}
+
+function examRestart() {
+  $('examReport').style.display = 'none';
+  if (examMode === 'full') startFullExam();
+  else startExamWith(examCountRaw);
+}
+
+function examClose() {
+  if (examActive) {
+    examActive = false;
+    examUserAbort = true; // make sure a running exam loop stops instead of continuing invisibly
+    if (examSettle) examSettle();
+    try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    $('examRun').style.display = 'none';
+    $('listCard').style.display = '';
+    $('statsCard').style.display = examPrevStatsDisplay || 'none';
+  }
+  $('examCard').style.display = 'none';
+  $('btnExam').classList.remove('active-toggle');
+}
+
+// ---------- wire up ----------
+$('btnPlay').onclick = () => { if (playing && !paused) pause(); else if (playing && paused) { paused = false; speechSynthesis.resume(); setStatus('播放中'); $('btnPlay').textContent = '⏸ 暂停'; } else play(); };
+$('btnStop').onclick = stop;
+$('btnPrev').onclick = () => { const f = currentFlat(); if (f.length) { currentIndex = (currentIndex - 1 + f.length) % f.length; highlight(); if (playing) { stop(); play(); } } };
+$('btnNext').onclick = () => { const f = currentFlat(); if (f.length) { currentIndex = (currentIndex + 1) % f.length; highlight(); if (playing) { stop(); play(); } } };
+$('btnRepeat').onclick = () => { repeat = !repeat; $('btnRepeat').textContent = '🔁 循环: ' + (repeat ? '开' : '关'); $('btnRepeat').classList.toggle('active-toggle', repeat); };
+$('btnAnswers').onclick = () => {
+  hideAnswers = !hideAnswers;
+  localStorage.setItem('versant-maskMode', String(hideAnswers));
+  $('btnAnswers').textContent = hideAnswers ? '👁 全部显示' : '🙈 全部遮住';
+  $('btnAnswers').classList.toggle('active-toggle', !hideAnswers);
+  renderList();
+};
+$('btnStats').onclick = () => {
+  if (examActive) return; // stats panel reveals study-mode answers during an exam
+  const card = $('statsCard');
+  const show = card.style.display === 'none';
+  card.style.display = show ? '' : 'none';
+  $('btnStats').classList.toggle('active-toggle', show);
+  if (show) renderStats();
+};
+$('btnDiag').onclick = async () => {
+  if (examActive) return; // diagnostics would fight the exam for the microphone
+  const out = $('diagOut');
+  out.style.display = '';
+  const lines = [];
+  const show = () => { out.textContent = lines.join('\n'); };
+  lines.push('1. 打开方式: ' + location.protocol + ' — ' + (window.isSecureContext ? '安全上下文 ✓（允许用麦克风）' : '非安全上下文 ✗（浏览器禁止麦克风！）必须用 https:// 或 file:// 打开'));
+  lines.push('2. 语音识别 API: ' + (SR_SUPPORTED ? '支持 ✓' : '不支持 ✗'));
+  show();
+  try {
+    const p = await navigator.permissions.query({ name: 'microphone' });
+    lines.push('3. 麦克风授权记忆: ' + p.state + (p.state === 'granted' ? ' ✓ 已记住，不会再弹' : (location.protocol === 'file:' ? ' — file:// 打开无法记住，每次都会弹；改用 localhost 或 https 可根治' : ' — 首次使用会询问一次，点允许后记住')));
+  } catch (e) {
+    lines.push('3. 麦克风授权记忆: 无法查询（' + e.name + '）');
+  }
+  show();
+  lines.push('4. 麦克风采集: 测试中…（若弹出授权请点允许）');
+  show();
+  try {
+    const stream = await Promise.race([
+      navigator.mediaDevices.getUserMedia({ audio: true }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT-8s')), 8000))
+    ]);
+    const track = stream.getAudioTracks()[0];
+    lines[lines.length - 1] = '4. 麦克风采集: 通过 ✓（设备: ' + (track && track.label ? track.label : '默认') + '）';
+    stream.getTracks().forEach(t => t.stop());
+  } catch (e) {
+    lines[lines.length - 1] = '4. 麦克风采集: 失败 ✗ — ' + e.name + ': ' + e.message;
+  }
+  lines.push('5. 实时识别测试: 点击下方"开始识别测试"后说一句英文…');
+  show();
+  if (!document.getElementById('diagSR')) {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.id = 'diagSR';
+    b.textContent = '开始识别测试（3 种配置，共约 25 秒，对着话筒说英文）';
+    b.style.marginTop = '6px';
+    b.onclick = async () => {
+      b.disabled = true;
+      const all = [];
+      const configs = [
+        { label: '配置1 continuous=true interim=true（练习/考试默认）', c: true, i: true },
+        { label: '配置2 continuous=false interim=true（aborted 自动重试用）', c: false, i: true },
+        { label: '配置3 continuous=false interim=false（最保守）', c: false, i: false },
+      ];
+      for (const cfg of configs) {
+        all.push('— ' + cfg.label + ' —');
+        out.textContent = lines.concat(all).join('\n');
+        await new Promise(resolve => {
+          const r = new SR();
+          r.lang = 'en-US';
+          r.continuous = cfg.c;
+          r.interimResults = cfg.i;
+          r.maxAlternatives = 3;
+          let done = false;
+          const fin = () => {
+            if (done) return;
+            done = true;
+            try { r.onend = null; r.onresult = null; r.onerror = null; r.stop(); } catch (e) { /* ignore */ }
+            resolve();
+          };
+          r.onstart = () => { all.push('start ✓'); out.textContent = lines.concat(all).join('\n'); };
+          r.onresult = e => {
+            all.push('result ✓ "' + e.results[e.results.length - 1][0].transcript.slice(0, 40) + '"');
+            out.textContent = lines.concat(all).join('\n');
+          };
+          r.onerror = e => { all.push('error: ' + e.error + ' ✗'); out.textContent = lines.concat(all).join('\n'); };
+          r.onend = () => { all.push('end'); out.textContent = lines.concat(all).join('\n'); fin(); };
+          try { r.start(); } catch (e) { all.push('start() 抛异常: ' + e.message); fin(); }
+          setTimeout(fin, 8000);
+        });
+        await new Promise(r2 => setTimeout(r2, 600));
+      }
+      all.push('— 测试结束：把以上文字全部复制发回即可定位 —');
+      out.textContent = lines.concat(all).join('\n');
+      b.disabled = false;
+    };
+    out.after(b);
+  }
+};
+$('btnExam').onclick = () => {
+  if (examActive) { examUserAbort = true; if (examSettle) examSettle(); return; } // mid-exam: abort -> report
+  const card = $('examCard');
+  if (card.style.display !== 'none') { examClose(); return; }
+  $('examConfig').style.display = '';
+  $('examRun').style.display = 'none';
+  $('examReport').style.display = 'none';
+  card.style.display = '';
+  $('btnExam').classList.add('active-toggle');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+$('examModeSel').onchange = () => {
+  const full = $('examModeSel').value === 'full';
+  $('examCountWrap').style.display = full ? 'none' : '';
+};
+$('examStart').onclick = () => { if ($('examModeSel').value === 'full') startFullExam(); else startExamWith($('examCount').value); };
+$('examAbort').onclick = () => { examUserAbort = true; if (examSettle) examSettle(); };
+$('rate').oninput = () => { $('rateVal').textContent = parseFloat($('rate').value).toFixed(2); };
+$('gap').oninput = () => { $('gapVal').textContent = parseFloat($('gap').value).toFixed(1) + 's'; };
+const savedSilence = parseFloat(localStorage.getItem('versant-silence'));
+if (savedSilence >= 1 && savedSilence <= 10) $('silence').value = savedSilence;
+$('silenceVal').textContent = parseFloat($('silence').value).toFixed(1) + 's';
+$('silence').oninput = () => {
+  $('silenceVal').textContent = parseFloat($('silence').value).toFixed(1) + 's';
+  localStorage.setItem('versant-silence', $('silence').value);
+};
+$('scopeSel').onchange = () => { stop(); currentIndex = 0; playIndices = null; resetResults(); renderList(); refreshStats(); };
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+    e.preventDefault();
+    $('btnPlay').click();
+  }
+});
+
+$('btnAnswers').textContent = hideAnswers ? '👁 全部显示' : '🙈 全部遮住';
+$('btnAnswers').classList.toggle('active-toggle', !hideAnswers);
+if (!SR_SUPPORTED) $('hint').textContent = '当前浏览器不支持语音识别（🎙 已隐藏）——请使用 Chrome 或 Safari 打开本页。';
+renderTabs();
+renderScope();
+renderList();
+</script>
+</body>
+</html>
